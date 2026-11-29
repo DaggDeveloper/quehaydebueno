@@ -27,6 +27,7 @@
   --coast:#0077CC;--coast-soft:rgba(0,119,204,0.15);--coast-mid:#2299EE;
   --coast-bg:#07111A;--coast-bg2:#0D1B26;--coast-bg3:#132333;
   --coast-border:rgba(0,119,204,0.2);--coast-text:rgba(255,255,255,0.9);
+  --radius:12px;--radius-lg:16px;--radius-xl:20px;
 
   --nav-h:64px;--header-h:56px;
   --font:'Space Grotesk',system-ui,sans-serif;
@@ -1112,6 +1113,10 @@ body.zone-costa .header-logo{color:var(--coast-mid)}
         </div>
       </div>
       <div class="form-group">
+        <label class="form-label">Dirección</label>
+        <input class="form-input" id="place-address" placeholder="ej. Av. Independencia 123">
+      </div>
+      <div class="form-group">
         <label class="form-label">Descripción</label>
         <textarea class="form-input form-textarea" id="place-desc" placeholder="Cuéntanos qué hace especial a este lugar..." maxlength="500"></textarea>
         <div class="form-hint">Máx. 500 caracteres</div>
@@ -1289,6 +1294,8 @@ body.zone-costa .header-logo{color:var(--coast-mid)}
           <input class="form-input" id="ev-address" placeholder="ej. O'Higgins 1234">
         </div>
       </div>
+      <div class="form-group">
+        <label class="form-label">Capacidad máxima</label>
         <input class="form-input" id="ev-capacity" type="number" placeholder="ej. 100 (dejar vacío si no hay límite)">
       </div>
       <div class="form-group">
@@ -1817,6 +1824,23 @@ const auth = getAuth(app);
 const storage = getStorage(app);
 const googleProvider = new GoogleAuthProvider();
 
+// ─── SEGURIDAD: ESCAPADO DE HTML ────────
+// Todo texto que venga de Firestore o del usuario debe pasar por esc()
+// antes de insertarse con innerHTML, para evitar inyección de código (XSS).
+function esc(s){
+  return String(s ?? '').replace(/[&<>"'`]/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'
+  }[c]));
+}
+// Solo acepta URLs http(s); cualquier otra cosa (javascript:, data:, etc.) se descarta
+function safeUrl(u){
+  return /^https?:\/\//i.test(String(u||'').trim()) ? esc(String(u).trim()) : '';
+}
+// Abre enlaces externos de forma segura (sin acceso a window.opener)
+function openExternal(u){
+  if(/^https?:\/\//i.test(String(u||''))) window.open(u, '_blank', 'noopener');
+}
+
 // ─── ESTADO DE USUARIO ──────────────────
 let currentUser = null;
 let currentUserRole = 'explorer'; // explorer | publisher | business | admin
@@ -2055,7 +2079,7 @@ function updateAuthUI(user){
     const avatarEl = document.getElementById('header-avatar');
     if(avatarEl){
       if(user.photoURL){
-        avatarEl.outerHTML = `<img src="${user.photoURL}" class="user-avatar" id="header-avatar" onclick="toggleUserMenu()" referrerpolicy="no-referrer">`;
+        avatarEl.outerHTML = `<img src="${safeUrl(user.photoURL)}" class="user-avatar" id="header-avatar" onclick="toggleUserMenu()" referrerpolicy="no-referrer">`;
       } else {
         avatarEl.textContent = user.displayName?user.displayName[0].toUpperCase():'👤';
       }
@@ -2363,25 +2387,29 @@ function renderCard(item){
   // Badge de zona Costa
   if(item.zone==='costa') badges+=`<span class="badge" style="background:var(--coast-soft);color:var(--coast-mid)">🌊 Costa</span>`;
   if(item.subzone && COAST_SUBZONES[item.subzone]) badges+=`<span class="badge" style="background:var(--bg4);color:var(--text3)">${COAST_SUBZONES[item.subzone]}</span>`;
-  const subtitle = item.type==='event'
+  const subtitleRaw = item.type==='event'
     ? `${item.date===todayStr()?'Hoy':'📅 '+item.date} ${item.time||''} · ${item.venue||item.city}`
     : item.type==='experience'?`${item.duration||''} · ${item.city} · ${item.price||''}`
     : `${item.cat||''} · ${item.city}${item.sector?' · '+item.sector:''}`;
+  const subtitle = esc(subtitleRaw);
+  const name = esc(item.name);
+  const id = esc(item.id);
+  const img = safeUrl(item.imageUrl);
 
-  if(item.imageUrl){
+  if(img){
     // Tarjeta con imagen estilo Instagram
-    return `<div class="card card-with-image" onclick="openDetail(getAllById('${item.id}'))">
-      <img class="card-image" src="${item.imageUrl}" alt="${item.name}" loading="lazy">
+    return `<div class="card card-with-image" onclick="openDetail(getAllById('${id}'))">
+      <img class="card-image" src="${img}" alt="${name}" loading="lazy">
       <div class="card-content">
         <div style="display:flex;align-items:flex-start;gap:10px">
           <div style="flex:1;min-width:0">
-            <div class="card-name">${item.name}</div>
+            <div class="card-name">${name}</div>
             <div class="card-meta">${subtitle}</div>
             <div class="card-tags" style="margin-top:6px">${badges}</div>
           </div>
           <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
             <div class="card-dist">${dist}</div>
-            <div onclick="event.stopPropagation();toggleSave('${item.id}')" style="font-size:18px;cursor:pointer;line-height:1">${saved?'❤️':'🤍'}</div>
+            <div onclick="event.stopPropagation();toggleSave('${id}')" style="font-size:18px;cursor:pointer;line-height:1">${saved?'❤️':'🤍'}</div>
           </div>
         </div>
       </div>
@@ -2389,16 +2417,16 @@ function renderCard(item){
   }
 
   // Tarjeta sin imagen — emoji grande
-  return `<div class="card" onclick="openDetail(getAllById('${item.id}'))">
-    <div class="card-thumb ${thumb}">${item.emoji||'📍'}</div>
+  return `<div class="card" onclick="openDetail(getAllById('${id}'))">
+    <div class="card-thumb ${thumb}">${esc(item.emoji||'📍')}</div>
     <div class="card-body">
-      <div class="card-name">${item.name}</div>
+      <div class="card-name">${name}</div>
       <div class="card-meta">${subtitle}</div>
       <div class="card-tags">${badges}</div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
       <div class="card-dist">${dist}</div>
-      <div onclick="event.stopPropagation();toggleSave('${item.id}')" style="font-size:18px;cursor:pointer;line-height:1">${saved?'❤️':'🤍'}</div>
+      <div onclick="event.stopPropagation();toggleSave('${id}')" style="font-size:18px;cursor:pointer;line-height:1">${saved?'❤️':'🤍'}</div>
     </div>
   </div>`;
 }
@@ -2570,7 +2598,7 @@ function renderProfile(){
   const avatarEl = document.getElementById('profile-avatar-el');
   if(avatarEl){
     if(currentUser?.photoURL){
-      avatarEl.innerHTML = `<img src="${currentUser.photoURL}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--brand)" referrerpolicy="no-referrer">`;
+      avatarEl.innerHTML = `<img src="${safeUrl(currentUser.photoURL)}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--brand)" referrerpolicy="no-referrer">`;
     } else {
       avatarEl.textContent = name[0]?.toUpperCase() || '😊';
     }
@@ -2593,7 +2621,7 @@ function openDetail(item){
   // Hero — imagen o emoji
   const hero = document.getElementById('detail-hero');
   const thumb = getCatThumb(item);
-  if(item.imageUrl){
+  if(safeUrl(item.imageUrl)){
     hero.style.height = 'auto';
     hero.style.padding = '0';
     document.getElementById('detail-emoji').style.display = 'none';
@@ -2633,16 +2661,17 @@ function openDetail(item){
   if(item.type==='event') badges.push(`<span class="badge badge-event">📅 Evento</span>`);
   if(item.type==='experience') badges.push(`<span class="badge badge-new">🎒 Experiencia</span>`);
   if(item.type==='place'&&isOpen(item)) badges.push(`<span class="badge badge-open">Abierto ahora</span>`);
-  if(item.tags) item.tags.forEach(t=>badges.push(`<span class="badge" style="background:var(--bg4);color:var(--text3)">${t}</span>`));
+  if(Array.isArray(item.tags)) item.tags.forEach(t=>badges.push(`<span class="badge" style="background:var(--bg4);color:var(--text3)">${esc(t)}</span>`));
   document.getElementById('detail-tags').innerHTML = badges.join('');
 
   const infoCards = [];
-  if(item.hours) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Horario</div><div class="detail-info-value">${item.hours}</div></div>`);
-  if(item.price) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Precio</div><div class="detail-info-value">${item.price==='gratis'?'Gratis':item.price+' '+(item.priceVal||'')}</div></div>`);
-  if(item.address) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Dirección</div><div class="detail-info-value">${item.address}</div></div>`);
-  if(item.phone) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Contacto</div><div class="detail-info-value">${item.phone}</div></div>`);
-  if(item.capacity) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Capacidad</div><div class="detail-info-value">${item.capacity} personas</div></div>`);
-  if(item.duration) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Duración</div><div class="detail-info-value">${item.duration}</div></div>`);
+  const info = (label, value) => infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">${label}</div><div class="detail-info-value">${esc(value)}</div></div>`);
+  if(item.hours) info('Horario', item.hours);
+  if(item.price) info('Precio', item.price==='gratis'?'Gratis':item.price+' '+(item.priceVal||''));
+  if(item.address) info('Dirección', item.address);
+  if(item.phone) info('Contacto', item.phone);
+  if(item.capacity) info('Capacidad', item.capacity+' personas');
+  if(item.duration) info('Duración', item.duration);
   document.getElementById('detail-info-grid').innerHTML = infoCards.join('');
 
   document.getElementById('detail-desc').textContent = item.desc||'Sin descripción disponible.';
@@ -2650,10 +2679,10 @@ function openDetail(item){
   const saved = item.saved;
   const isOwner = currentUser && (item.userId === currentUser.uid || isAdmin());
   document.getElementById('detail-actions').innerHTML = `
-    <div class="detail-action-btn secondary" onclick="toggleSave('${item.id}')">${saved?'❤️ Guardado':'🤍 Guardar'}</div>
-    ${item.phone?`<div class="detail-action-btn primary" onclick="window.open('https://wa.me/${item.phone.replace(/\D/g,'')}','_blank')">💬 Contactar</div>`:''}
-    ${item.web&&item.web.startsWith('http')?`<div class="detail-action-btn secondary" onclick="window.open('${item.web}','_blank')">🔗 Ver web</div>`:''}
-    ${isOwner?`<div class="detail-action-btn secondary" onclick="closeDetail();openEdit('${item.id}','${item.col||item.type+'s'}')">✏️ Editar</div>`:''}
+    <div class="detail-action-btn secondary" onclick="toggleSave('${esc(item.id)}')">${saved?'❤️ Guardado':'🤍 Guardar'}</div>
+    ${item.phone?`<div class="detail-action-btn primary" onclick="openExternal('https://wa.me/${String(item.phone).replace(/\D/g,'')}')">💬 Contactar</div>`:''}
+    ${safeUrl(item.web)?`<div class="detail-action-btn secondary" data-url="${safeUrl(item.web)}" onclick="openExternal(this.dataset.url)">🔗 Ver web</div>`:''}
+    ${isOwner?`<div class="detail-action-btn secondary" onclick="closeDetail();openEdit('${esc(item.id)}','${esc(item.col||item.type+'s')}')">✏️ Editar</div>`:''}
   `;
 
   document.getElementById('detail-overlay').classList.add('open');
@@ -2693,7 +2722,7 @@ function doSearch(q){
   const all = getAllItems();
   const ql = q.toLowerCase();
   const filtered = all.filter(i=>
-    i.name.toLowerCase().includes(ql)||
+    String(i.name||'').toLowerCase().includes(ql)||
     (i.desc&&i.desc.toLowerCase().includes(ql))||
     (i.cat&&i.cat.toLowerCase().includes(ql))||
     (i.city&&i.city.toLowerCase().includes(ql))||
@@ -2701,14 +2730,14 @@ function doSearch(q){
     (i.tags&&i.tags.some(t=>t.toLowerCase().includes(ql)))
   );
   if(!filtered.length){
-    res.innerHTML=`<div class="empty" style="padding:40px 20px"><div class="empty-title">Sin resultados para "${q}"</div><div class="empty-sub">Intenta con otra búsqueda</div></div>`;
+    res.innerHTML=`<div class="empty" style="padding:40px 20px"><div class="empty-title">Sin resultados para "${esc(q)}"</div><div class="empty-sub">Intenta con otra búsqueda</div></div>`;
   } else {
     res.innerHTML = `<div style="padding:12px 16px 4px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px">${filtered.length} resultado${filtered.length!==1?'s':''}</div>`+filtered.map(i=>`
-      <div class="card" onclick="closeSearch();openDetail(getAllById('${i.id}'))">
-        <div class="card-thumb ${getCatThumb(i)}">${i.emoji||'📍'}</div>
+      <div class="card" onclick="closeSearch();openDetail(getAllById('${esc(i.id)}'))">
+        <div class="card-thumb ${getCatThumb(i)}">${esc(i.emoji||'📍')}</div>
         <div class="card-body">
-          <div class="card-name">${i.name}</div>
-          <div class="card-meta">${i.type==='event'?'Evento · '+i.city:i.cat||i.type} · ${i.city}</div>
+          <div class="card-name">${esc(i.name)}</div>
+          <div class="card-meta">${esc(i.type==='event'?'Evento':(i.cat||i.type))} · ${esc(i.city)}</div>
         </div>
       </div>
     `).join('');
@@ -2758,6 +2787,7 @@ function closeDrawer(name){
 }
 
 function overlayClick(e, name){
+  name = name.replace(/^drawer-/,''); // acepta 'add-place' o 'drawer-add-place'
   if(e.target===document.getElementById('drawer-'+name)) closeDrawer(name);
 }
 
@@ -2820,7 +2850,7 @@ async function savePlace(){
     selectedEmojis.place='🏪';
     delete pendingImages['place'];
     closeDrawer('add-place');
-    toast('⏳ Lugar enviado — pendiente de aprobación');
+    doneToast('⏳ Lugar enviado — pendiente de aprobación');
   }catch(err){
     console.error(err);
     toast('❌ Error al publicar. Intenta de nuevo.');
@@ -2869,7 +2899,7 @@ async function saveEvent(){
     selectedEmojis.event='🎵';
     delete pendingImages['event'];
     closeDrawer('add-event');
-    toast('⏳ Evento enviado — pendiente de aprobación');
+    doneToast('⏳ Evento enviado — pendiente de aprobación');
   }catch(err){
     console.error(err);
     toast('❌ Error al publicar. Intenta de nuevo.');
@@ -2914,7 +2944,7 @@ async function saveExperience(){
     document.querySelectorAll('#exp-includes .tag-pick').forEach(t=>t.classList.remove('sel'));
     delete pendingImages['exp'];
     closeDrawer('add-experience');
-    toast('⏳ Experiencia enviada — pendiente de aprobación');
+    doneToast('⏳ Experiencia enviada — pendiente de aprobación');
   }catch(err){
     console.error(err);
     toast('❌ Error al publicar. Intenta de nuevo.');
@@ -2957,7 +2987,7 @@ async function saveEmprendimiento(){
     document.querySelectorAll('#emp-channels .tag-pick').forEach(t=>t.classList.remove('sel'));
     delete pendingImages['emp'];
     closeDrawer('add-emprendimiento');
-    toast('⏳ Emprendimiento enviado — pendiente de aprobación');
+    doneToast('⏳ Emprendimiento enviado — pendiente de aprobación');
   }catch(err){
     console.error(err);
     toast('❌ Error al registrar. Intenta de nuevo.');
@@ -3045,7 +3075,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(document.getElementById('detail-overlay').classList.contains('open')){closeDetail();return;}
     if(document.getElementById('search-overlay').classList.contains('open')){closeSearch();return;}
-    ['add-place','add-event','add-experience','add-emprendimiento','profile-edit','notif-settings','city-settings','add-menu'].forEach(n=>{
+    ['add-place','add-event','add-experience','add-emprendimiento','profile-edit','notif-settings','city-settings','add-menu','edit-post','upgrade-plan'].forEach(n=>{
       document.getElementById('drawer-'+n).classList.remove('open');
     });
   }
@@ -3054,6 +3084,17 @@ document.addEventListener('keydown',e=>{
 // ─── IMAGE UPLOAD ──────────────────────
 // Almacena el blob comprimido listo para subir
 const pendingImages = {};
+let lastUploadFailed = false;
+
+// Muestra el mensaje final de una publicación; si la imagen falló, lo advierte
+function doneToast(msg){
+  if(lastUploadFailed){
+    lastUploadFailed = false;
+    toast('⚠️ '+msg+' (sin imagen: no se pudo subir)', 4500);
+  } else {
+    toast(msg);
+  }
+}
 
 function canUploadImages(){
   return ['business','admin'].includes(currentUserRole);
@@ -3154,6 +3195,9 @@ async function uploadImage(formKey, col, docId, progressId, progressBarId){
     return url;
   }catch(err){
     console.error('Upload error:', err);
+    const progress = document.getElementById(progressId);
+    if(progress) progress.style.display='none';
+    lastUploadFailed = true;
     return null;
   }
 }
@@ -3164,6 +3208,11 @@ function clearImageUpload(formKey, wrapperId){
 }
 
 // ─── MIS PUBLICACIONES ─────────────────
+let myPostsCache = [];
+function openMyPost(id){
+  openDetail(myPostsCache.find(i=>i.id===id) || getAllById(id));
+}
+
 async function renderMyPosts(){
   const feed = document.getElementById('my-posts-feed');
   if(!currentUser){
@@ -3185,6 +3234,7 @@ async function renderMyPosts(){
     }
   }
   myItems.sort((a,b)=>b.created-a.created);
+  myPostsCache = myItems; // permite abrir el detalle aunque la publicación siga pendiente
   if(!myItems.length){
     feed.innerHTML = `<div class="empty" style="padding:32px 16px"><div class="empty-icon">📝</div><div class="empty-title">Aún no has publicado nada</div><div class="empty-sub">Toca "+ Publicar" para empezar</div></div>`;
     return;
@@ -3193,23 +3243,25 @@ async function renderMyPosts(){
     const statusMap = {pending:['⏳','status-pending','Pendiente de aprobación'],approved:['✅','status-approved','Aprobado'],rejected:['❌','status-rejected','Rechazado']};
     const [sIcon,sCls,sLabel] = statusMap[item.status]||['⏳','status-pending','Pendiente'];
     const thumb = getCatThumb(item);
-    const thumbEl = item.imageUrl
-      ? `<img src="${item.imageUrl}" class="my-post-thumb" style="object-fit:cover">`
-      : `<div class="my-post-thumb ${thumb}">${item.emoji||'📍'}</div>`;
-    const typeLabel = {place:'Lugar',event:'Evento',experience:'Experiencia',emprendimiento:'Emprendimiento'}[item.type]||item.type;
-    return `<div class="my-post-card ${item.status||'pending'}">
+    const img = safeUrl(item.imageUrl);
+    const thumbEl = img
+      ? `<img src="${img}" class="my-post-thumb" style="object-fit:cover">`
+      : `<div class="my-post-thumb ${thumb}">${esc(item.emoji||'📍')}</div>`;
+    const typeLabel = {place:'Lugar',event:'Evento',experience:'Experiencia',emprendimiento:'Emprendimiento'}[item.type]||esc(item.type);
+    const statusCls = ['pending','approved','rejected'].includes(item.status) ? item.status : 'pending';
+    return `<div class="my-post-card ${statusCls}">
       <div class="my-post-inner">
         ${thumbEl}
         <div class="my-post-info">
-          <div class="my-post-name">${item.name}</div>
-          <div class="my-post-meta">${typeLabel} · ${item.city||''}</div>
+          <div class="my-post-name">${esc(item.name)}</div>
+          <div class="my-post-meta">${typeLabel} · ${esc(item.city)}</div>
           <span class="my-post-status ${sCls}">${sIcon} ${sLabel}</span>
         </div>
       </div>
-      ${item.rejectReason?`<div class="my-post-reject-reason">⚠️ ${item.rejectReason}</div>`:''}
+      ${item.rejectReason?`<div class="my-post-reject-reason">⚠️ ${esc(item.rejectReason)}</div>`:''}
       <div class="my-post-actions">
-        <button class="my-post-edit-btn" onclick="openEdit('${item.id}','${item.col}')">✏️ Editar</button>
-        <button class="my-post-edit-btn" onclick="openDetail(getAllById('${item.id}'))">👁️ Ver</button>
+        <button class="my-post-edit-btn" onclick="openEdit('${esc(item.id)}','${esc(item.col)}')">✏️ Editar</button>
+        <button class="my-post-edit-btn" onclick="openMyPost('${esc(item.id)}')">👁️ Ver</button>
       </div>
     </div>`;
   }).join('');
@@ -3241,36 +3293,36 @@ async function openEdit(id, col){
   let extra = '';
   if(editingItem.type==='place'){
     extra = `
-      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
-      <div class="form-group"><label class="form-label">Dirección</label><input class="form-input" id="edit-address" value="${editingItem.address||''}"></div>
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${esc(editingItem.city)}"></div>
+      <div class="form-group"><label class="form-label">Dirección</label><input class="form-input" id="edit-address" value="${esc(editingItem.address)}"></div>
       <div class="form-row">
-        <div class="form-group"><label class="form-label">Apertura</label><input class="form-input" id="edit-open" type="time" value="${editingItem.hours?.split('–')[0]||''}"></div>
-        <div class="form-group"><label class="form-label">Cierre</label><input class="form-input" id="edit-close" type="time" value="${editingItem.hours?.split('–')[1]||''}"></div>
+        <div class="form-group"><label class="form-label">Apertura</label><input class="form-input" id="edit-open" type="time" value=\"${esc(editingItem.hours?.split('–')[0])}\"></div>
+        <div class="form-group"><label class="form-label">Cierre</label><input class="form-input" id="edit-close" type="time" value=\"${esc(editingItem.hours?.split('–')[1])}\"></div>
       </div>
-      <div class="form-group"><label class="form-label">Teléfono / WhatsApp</label><input class="form-input" id="edit-phone" value="${editingItem.phone||''}"></div>`;
+      <div class="form-group"><label class="form-label">Teléfono / WhatsApp</label><input class="form-input" id="edit-phone" value="${esc(editingItem.phone)}"></div>`;
   } else if(editingItem.type==='event'){
     extra = `
       <div class="form-row">
-        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="edit-date" type="date" value="${editingItem.date||''}"></div>
-        <div class="form-group"><label class="form-label">Hora</label><input class="form-input" id="edit-time" type="time" value="${editingItem.time||''}"></div>
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="edit-date" type="date" value="${esc(editingItem.date)}"></div>
+        <div class="form-group"><label class="form-label">Hora</label><input class="form-input" id="edit-time" type="time" value="${esc(editingItem.time)}"></div>
       </div>
-      <div class="form-group"><label class="form-label">Lugar</label><input class="form-input" id="edit-venue" value="${editingItem.venue||''}"></div>
-      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
-      <div class="form-group"><label class="form-label">Contacto / Inscripción</label><input class="form-input" id="edit-contact" value="${editingItem.contact||''}"></div>`;
+      <div class="form-group"><label class="form-label">Lugar</label><input class="form-input" id="edit-venue" value="${esc(editingItem.venue)}"></div>
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${esc(editingItem.city)}"></div>
+      <div class="form-group"><label class="form-label">Contacto / Inscripción</label><input class="form-input" id="edit-contact" value="${esc(editingItem.contact)}"></div>`;
   } else if(editingItem.type==='experience'){
     extra = `
       <div class="form-row">
-        <div class="form-group"><label class="form-label">Duración</label><input class="form-input" id="edit-duration" value="${editingItem.duration||''}"></div>
-        <div class="form-group"><label class="form-label">Precio</label><input class="form-input" id="edit-price" value="${editingItem.price||''}"></div>
+        <div class="form-group"><label class="form-label">Duración</label><input class="form-input" id="edit-duration" value="${esc(editingItem.duration)}"></div>
+        <div class="form-group"><label class="form-label">Precio</label><input class="form-input" id="edit-price" value="${esc(editingItem.price)}"></div>
       </div>
-      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
-      <div class="form-group"><label class="form-label">Contacto</label><input class="form-input" id="edit-contact" value="${editingItem.contact||''}"></div>`;
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${esc(editingItem.city)}"></div>
+      <div class="form-group"><label class="form-label">Contacto</label><input class="form-input" id="edit-contact" value="${esc(editingItem.contact)}"></div>`;
   } else if(editingItem.type==='emprendimiento'){
     extra = `
-      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
-      <div class="form-group"><label class="form-label">Productos / Servicios</label><textarea class="form-input form-textarea" id="edit-products" style="min-height:60px">${editingItem.products||''}</textarea></div>
-      <div class="form-group"><label class="form-label">Instagram</label><input class="form-input" id="edit-ig" value="${editingItem.ig||''}"></div>
-      <div class="form-group"><label class="form-label">WhatsApp</label><input class="form-input" id="edit-wa" value="${editingItem.wa||''}"></div>`;
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${esc(editingItem.city)}"></div>
+      <div class="form-group"><label class="form-label">Productos / Servicios</label><textarea class="form-input form-textarea" id="edit-products" style="min-height:60px">${esc(editingItem.products)}</textarea></div>
+      <div class="form-group"><label class="form-label">Instagram</label><input class="form-input" id="edit-ig" value="${esc(editingItem.ig)}"></div>
+      <div class="form-group"><label class="form-label">WhatsApp</label><input class="form-input" id="edit-wa" value="${esc(editingItem.wa)}"></div>`;
   }
   document.getElementById('edit-extra-fields').innerHTML = extra;
   // Imagen actual
@@ -3279,7 +3331,7 @@ async function openEdit(id, col){
   if(editingItem.imageUrl){
     wrap.innerHTML = `
       <div class="img-upload-zone has-image" onclick="document.getElementById('img-input-edit').click()">
-        <img src="${editingItem.imageUrl}" alt="imagen actual">
+        <img src="${safeUrl(editingItem.imageUrl)}" alt="imagen actual">
         <div class="img-upload-overlay"><div style="font-size:24px">🔄</div><div style="font-size:12px;color:#fff;margin-top:4px">Cambiar foto</div></div>
         <input type="file" id="img-input-edit" accept="image/*" onchange="handleImageSelect(event,'edit','edit-img-wrap')">
       </div>`;
@@ -3304,24 +3356,24 @@ async function saveEdit(){
   const city = document.getElementById('edit-city')?.value.trim();
   if(city) updates.city = city;
   if(editingItem.type==='place'){
-    updates.address = document.getElementById('edit-address')?.value.trim()||editingItem.address;
+    updates.address = document.getElementById('edit-address')?.value.trim()||editingItem.address||'';
     const o = document.getElementById('edit-open')?.value;
     const c = document.getElementById('edit-close')?.value;
     if(o&&c) updates.hours = `${o}–${c}`;
-    updates.phone = document.getElementById('edit-phone')?.value.trim()||editingItem.phone;
+    updates.phone = document.getElementById('edit-phone')?.value.trim()||editingItem.phone||'';
   } else if(editingItem.type==='event'){
-    updates.date = document.getElementById('edit-date')?.value||editingItem.date;
-    updates.time = document.getElementById('edit-time')?.value||editingItem.time;
-    updates.venue = document.getElementById('edit-venue')?.value.trim()||editingItem.venue;
-    updates.contact = document.getElementById('edit-contact')?.value.trim()||editingItem.contact;
+    updates.date = document.getElementById('edit-date')?.value||editingItem.date||'';
+    updates.time = document.getElementById('edit-time')?.value||editingItem.time||'';
+    updates.venue = document.getElementById('edit-venue')?.value.trim()||editingItem.venue||'';
+    updates.contact = document.getElementById('edit-contact')?.value.trim()||editingItem.contact||'';
   } else if(editingItem.type==='experience'){
-    updates.duration = document.getElementById('edit-duration')?.value.trim()||editingItem.duration;
-    updates.price = document.getElementById('edit-price')?.value.trim()||editingItem.price;
-    updates.contact = document.getElementById('edit-contact')?.value.trim()||editingItem.contact;
+    updates.duration = document.getElementById('edit-duration')?.value.trim()||editingItem.duration||'';
+    updates.price = document.getElementById('edit-price')?.value.trim()||editingItem.price||'';
+    updates.contact = document.getElementById('edit-contact')?.value.trim()||editingItem.contact||'';
   } else if(editingItem.type==='emprendimiento'){
-    updates.products = document.getElementById('edit-products')?.value.trim()||editingItem.products;
-    updates.ig = document.getElementById('edit-ig')?.value.trim()||editingItem.ig;
-    updates.wa = document.getElementById('edit-wa')?.value.trim()||editingItem.wa;
+    updates.products = document.getElementById('edit-products')?.value.trim()||editingItem.products||'';
+    updates.ig = document.getElementById('edit-ig')?.value.trim()||editingItem.ig||'';
+    updates.wa = document.getElementById('edit-wa')?.value.trim()||editingItem.wa||'';
   }
   try{
     toast('⏳ Guardando cambios...');
@@ -3333,7 +3385,7 @@ async function saveEdit(){
       if(imgUrl) await updateDoc(docRef, {imageUrl: imgUrl});
     }
     closeDrawer('edit-post');
-    toast(isAdmin() ? '✅ Guardado' : '⏳ Cambios enviados — pendiente de aprobación');
+    doneToast(isAdmin() ? '✅ Guardado' : '⏳ Cambios enviados — pendiente de aprobación');
     editingItem = null;
     renderMyPosts();
   }catch(err){
@@ -3418,27 +3470,29 @@ async function renderAdminFeed(tab){
 
   feed.innerHTML = items.map(item => {
     const date = new Date(item.created).toLocaleDateString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-    const roleLabel = item.userRole||'publisher';
-    return `<div class="pending-card ${tab}" id="pcard-${item.id}">
+    const roleLabel = ['explorer','publisher','business','admin'].includes(item.userRole) ? item.userRole : 'publisher';
+    const id = esc(item.id), col = esc(item.col);
+    const photo = safeUrl(item.userPhoto);
+    return `<div class="pending-card ${tab}" id="pcard-${id}">
       <div class="pending-header">
-        <div class="pending-emoji">${item.emoji||'📍'}</div>
+        <div class="pending-emoji">${esc(item.emoji||'📍')}</div>
         <div class="pending-info">
-          <div class="pending-name">${item.name}</div>
-          <div class="pending-meta">${item.type} · ${item.city||''} · ${date}</div>
+          <div class="pending-name">${esc(item.name)}</div>
+          <div class="pending-meta">${esc(item.type)} · ${esc(item.city)} · ${esc(date)}</div>
         </div>
       </div>
       ${item.userName?`<div class="pending-user">
-        ${item.userPhoto?`<img src="${item.userPhoto}" class="pending-user-photo" referrerpolicy="no-referrer">`:'<div class="pending-user-photo">👤</div>'}
-        <div class="pending-user-name">${item.userName}</div>
+        ${photo?`<img src="${photo}" class="pending-user-photo" referrerpolicy="no-referrer">`:'<div class="pending-user-photo">👤</div>'}
+        <div class="pending-user-name">${esc(item.userName)}</div>
         <span class="pending-user-role role-${roleLabel}">${roleLabel}</span>
       </div>`:''}
-      <div class="pending-desc">${item.desc||'Sin descripción'}</div>
+      <div class="pending-desc">${esc(item.desc||'Sin descripción')}</div>
       ${tab==='pending'?`<div class="pending-actions">
-        <button class="btn-approve" onclick="approveItem('${item.id}','${item.col}')">✅ Aprobar</button>
-        <button class="btn-reject" onclick="rejectItem('${item.id}','${item.col}')">❌ Rechazar</button>
+        <button class="btn-approve" onclick="approveItem('${id}','${col}')">✅ Aprobar</button>
+        <button class="btn-reject" onclick="rejectItem('${id}','${col}')">❌ Rechazar</button>
       </div>`:`<div class="pending-actions">
-        ${tab==='rejected'?`<button class="btn-approve" onclick="approveItem('${item.id}','${item.col}')">✅ Aprobar</button>`:''}
-        <button class="btn-delete" onclick="deleteItem('${item.id}','${item.col}')">🗑️ Eliminar</button>
+        ${tab==='rejected'?`<button class="btn-approve" onclick="approveItem('${id}','${col}')">✅ Aprobar</button>`:''}
+        <button class="btn-delete" onclick="deleteItem('${id}','${col}')">🗑️ Eliminar</button>
       </div>`}
     </div>`;
   }).join('');
@@ -3455,13 +3509,13 @@ async function renderAdminUsers(){
     const u = d.data();
     return `<div class="users-card">
       <div class="users-card-photo">
-        ${u.photo?`<img src="${u.photo}" style="width:40px;height:40px;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer">`:'👤'}
+        ${safeUrl(u.photo)?`<img src="${safeUrl(u.photo)}" style="width:40px;height:40px;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer">`:'👤'}
       </div>
       <div class="users-card-info">
-        <div class="users-card-name">${u.name||'Sin nombre'}</div>
-        <div class="users-card-email">${u.email||''}</div>
+        <div class="users-card-name">${esc(u.name||'Sin nombre')}</div>
+        <div class="users-card-email">${esc(u.email)}</div>
       </div>
-      <select class="role-select" onchange="changeUserRole('${d.id}',this.value)">
+      <select class="role-select" onchange="changeUserRole('${esc(d.id)}',this.value)">
         <option value="explorer" ${u.role==='explorer'?'selected':''}>👤 Explorer</option>
         <option value="publisher" ${u.role==='publisher'?'selected':''}>🙋 Publisher</option>
         <option value="business" ${u.role==='business'?'selected':''}>🏪 Business</option>
@@ -3541,7 +3595,8 @@ Object.assign(window, {
   changeUserRole, requestPlanUpgrade,
   handleImageSelect, renderImageUpload,
   requireLogin, showLoginPrompt, updateGuestUI,
-  openEdit, saveEdit, deleteMyPost, renderMyPosts,
+  openEdit, saveEdit, deleteMyPost, renderMyPosts, openMyPost,
+  openExternal,
   // Zona
   setZone, toggleZoneSwitcher, setFormZone,
   setAdminZone, coastFilter, renderExploreCoast,

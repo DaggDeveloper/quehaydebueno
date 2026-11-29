@@ -1,0 +1,3588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FF4422">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="QHDB">
+<meta name="description" content="Descubre qué está pasando cerca de ti ahora mismo">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>¿Qué hay de bueno?</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ─────────────────────────────── */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0D0D0F;--bg2:#141416;--bg3:#1C1C1F;--bg4:#242428;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --brand:#FF4422;--brand-soft:rgba(255,68,34,0.15);--brand-mid:#FF6644;
+  --text:#FFFFFF;--text2:rgba(255,255,255,0.65);--text3:rgba(255,255,255,0.35);
+  --green:#10B981;--green-soft:rgba(16,185,129,0.15);
+  --purple:#7C3AED;--purple-soft:rgba(124,58,237,0.15);
+  --amber:#F59E0B;--amber-soft:rgba(245,158,11,0.15);
+  --blue:#3B82F6;--blue-soft:rgba(59,130,246,0.15);
+  --coast:#0077CC;--coast-soft:rgba(0,119,204,0.15);--coast-mid:#2299EE;
+  --coast-bg:#07111A;--coast-bg2:#0D1B26;--coast-bg3:#132333;
+  --coast-border:rgba(0,119,204,0.2);--coast-text:rgba(255,255,255,0.9);
+
+  --nav-h:64px;--header-h:56px;
+  --font:'Space Grotesk',system-ui,sans-serif;
+  --font-body:'DM Sans',system-ui,sans-serif;
+}
+html{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;overflow-x:hidden}
+body{min-height:100vh;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;outline:none}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+/* scrollbars */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+/* ── LAYOUT ───────────────────────────────────── */
+.app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.page{display:none;flex-direction:column;flex:1;padding-bottom:var(--nav-h)}
+.page.active{display:flex}
+
+/* ── TOP HEADER ───────────────────────────────── */
+.top-header{
+  position:sticky;top:0;z-index:50;
+  height:var(--header-h);
+  background:rgba(13,13,15,0.92);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:12px;
+}
+.header-logo{font-family:var(--font);font-weight:800;font-size:15px;color:var(--brand);letter-spacing:-0.4px;white-space:nowrap}
+.header-search{
+  flex:1;display:flex;align-items:center;gap:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:8px 12px;cursor:pointer;
+}
+.header-search span{font-size:13px;color:var(--text3)}
+.header-btn{
+  width:36px;height:36px;border-radius:10px;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;flex-shrink:0;transition:background 0.15s;
+}
+.header-btn:hover{background:var(--bg4)}
+.header-btn.brand{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* ── BOTTOM NAV ───────────────────────────────── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  height:var(--nav-h);
+  background:rgba(13,13,15,0.96);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:stretch;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.nav-btn{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;cursor:pointer;
+  font-size:10px;color:var(--text3);font-weight:500;
+  transition:color 0.15s;border:none;background:none;padding:0;
+}
+.nav-btn.active{color:var(--brand)}
+.nav-icon{font-size:22px;line-height:1;transition:transform 0.15s}
+.nav-btn.active .nav-icon{transform:scale(1.1)}
+.nav-btn:hover{color:var(--text2)}
+
+/* ── SECTION HEADER ───────────────────────────── */
+.sec-header{padding:20px 16px 12px;display:flex;align-items:center;justify-content:space-between}
+.sec-title{font-family:var(--font);font-size:18px;font-weight:700;letter-spacing:-0.4px}
+.sec-action{font-size:12px;color:var(--brand);font-weight:600;cursor:pointer}
+
+/* ── CARDS ────────────────────────────────────── */
+.card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);padding:14px;margin:0 16px 10px;
+  display:flex;gap:12px;align-items:flex-start;cursor:pointer;
+  transition:border-color 0.15s,background 0.15s;
+}
+.card:hover{background:var(--bg3);border-color:var(--border2)}
+.card-thumb{
+  width:52px;height:52px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+}
+.card-thumb.food{background:rgba(255,68,34,0.18);border:1px solid rgba(255,68,34,0.25)}
+.card-thumb.music{background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.25)}
+.card-thumb.sport{background:rgba(16,185,129,0.18);border:1px solid rgba(16,185,129,0.25)}
+.card-thumb.art{background:rgba(245,158,11,0.18);border:1px solid rgba(245,158,11,0.25)}
+.card-thumb.bar{background:rgba(59,130,246,0.18);border:1px solid rgba(59,130,246,0.25)}
+.card-thumb.family{background:rgba(236,72,153,0.18);border:1px solid rgba(236,72,153,0.25)}
+.card-thumb.default{background:var(--bg4);border:1px solid var(--border)}
+.card-body{flex:1;min-width:0}
+.card-name{font-family:var(--font);font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:12px;color:var(--text3);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-tags{display:flex;flex-wrap:wrap;gap:5px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.badge-open{background:var(--green-soft);color:var(--green)}
+.badge-hot{background:var(--brand-soft);color:var(--brand)}
+.badge-free{background:var(--amber-soft);color:var(--amber)}
+.badge-event{background:var(--purple-soft);color:#A78BFA}
+.badge-new{background:var(--blue-soft);color:var(--blue)}
+.badge-closed{background:rgba(255,255,255,0.06);color:var(--text3)}
+.card-dist{font-size:11px;color:var(--text3);white-space:nowrap;flex-shrink:0;padding-top:2px}
+
+/* ── HORIZONTAL SCROLL ROW ────────────────────── */
+.hscroll{display:flex;gap:10px;overflow-x:auto;padding:0 16px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.hscroll::-webkit-scrollbar{display:none}
+.hcard{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:14px;flex-shrink:0;width:160px;scroll-snap-align:start;cursor:pointer;
+  transition:border-color 0.15s;
+}
+.hcard:hover{border-color:var(--border2)}
+.hcard-emoji{font-size:26px;margin-bottom:8px}
+.hcard-name{font-family:var(--font);font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hcard-meta{font-size:11px;color:var(--text3)}
+.hcard-dist{font-size:11px;color:var(--brand);font-weight:700;margin-top:6px}
+
+/* ── CHIPS ────────────────────────────────────── */
+.chips-row{display:flex;gap:8px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none}
+.chips-row::-webkit-scrollbar{display:none}
+.chip{
+  display:flex;align-items:center;gap:5px;
+  padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  white-space:nowrap;flex-shrink:0;cursor:pointer;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  transition:all 0.15s;
+}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip:hover:not(.active){border-color:var(--border2);color:var(--text)}
+
+/* ── INTENT GRID (home) ───────────────────────── */
+.intent-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 16px}
+.intent-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:16px 14px;cursor:pointer;transition:all 0.15s;
+}
+.intent-card:hover{background:var(--bg3);border-color:var(--border2)}
+.intent-card.active{border-color:var(--brand);background:var(--brand-soft)}
+.intent-icon{font-size:26px;margin-bottom:8px}
+.intent-label{font-family:var(--font);font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.intent-sub{font-size:11px;color:var(--text3)}
+
+/* ── LIVE BANNER ──────────────────────────────── */
+.live-banner{
+  margin:0 16px 16px;border-radius:var(--radius-lg);padding:14px 16px;
+  background:var(--bg2);border:1px solid rgba(255,68,34,0.3);cursor:pointer;
+}
+.live-eyebrow{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:var(--brand);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:6px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:pulse-live 1.8s ease-in-out infinite}
+@keyframes pulse-live{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.live-title{font-family:var(--font);font-size:16px;font-weight:700;color:var(--text);margin-bottom:3px}
+.live-sub{font-size:12px;color:var(--text3)}
+.live-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.live-time{font-size:11px;color:var(--text3)}
+.live-cta{background:var(--brand);color:#fff;font-size:11px;font-weight:700;padding:6px 14px;border-radius:8px}
+
+/* ── EMPTY STATE ──────────────────────────────── */
+.empty{text-align:center;padding:60px 32px;color:var(--text3)}
+.empty-icon{font-size:48px;margin-bottom:16px}
+.empty-title{font-family:var(--font);font-size:16px;font-weight:700;color:var(--text2);margin-bottom:8px}
+.empty-sub{font-size:13px;line-height:1.6;color:var(--text3)}
+.empty-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:20px;background:var(--brand);color:#fff;
+  padding:10px 22px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;
+}
+
+/* ── FAB ──────────────────────────────────────── */
+.fab{
+  position:fixed;right:18px;bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom,0px));
+  z-index:90;width:52px;height:52px;border-radius:50%;
+  background:var(--brand);color:#fff;font-size:24px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 20px rgba(255,68,34,0.45);cursor:pointer;
+  border:none;transition:transform 0.2s,box-shadow 0.2s;
+}
+.fab:hover{transform:scale(1.06);box-shadow:0 6px 28px rgba(255,68,34,0.55)}
+.fab:active{transform:scale(0.96)}
+
+/* ── MODAL / DRAWER ───────────────────────────── */
+.overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(0,0,0,0.7);
+  display:none;align-items:flex-end;
+  animation:fade-in 0.2s;
+}
+.overlay.open{display:flex}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+.drawer{
+  width:100%;max-width:640px;margin:0 auto;
+  background:var(--bg2);border-radius:20px 20px 0 0;
+  border:1px solid var(--border);border-bottom:none;
+  padding:0 0 env(safe-area-inset-bottom,16px);
+  max-height:92vh;overflow-y:auto;
+  animation:slide-up 0.28s cubic-bezier(0.34,1.1,0.64,1);
+}
+@keyframes slide-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.drawer-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:12px auto 4px}
+.drawer-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px}
+.drawer-title{font-family:var(--font);font-size:18px;font-weight:700}
+.drawer-close{
+  width:32px;height:32px;border-radius:8px;background:var(--bg4);
+  display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
+}
+.drawer-body{padding:0 20px 20px}
+
+/* ── FORM ELEMENTS ────────────────────────────── */
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:6px;display:block}
+.form-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius);padding:11px 14px;
+  font-size:14px;color:var(--text);transition:border-color 0.15s;
+}
+.form-input:focus{border-color:var(--brand);outline:none}
+.form-input::placeholder{color:var(--text3)}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.5}
+.form-select{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:11px 14px;font-size:14px;color:var(--text);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.4)' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;transition:border-color 0.15s}
+.form-select:focus{border-color:var(--brand);outline:none}
+.form-select option{background:var(--bg2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-hint{font-size:11px;color:var(--text3);margin-top:5px}
+.tag-picker{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px}
+.tag-pick{
+  padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;
+  background:var(--bg4);border:1px solid var(--border);color:var(--text3);
+  transition:all 0.15s;user-select:none;
+}
+.tag-pick.sel{background:var(--brand-soft);border-color:var(--brand);color:var(--brand)}
+.img-upload{
+  width:100%;border:2px dashed var(--border2);border-radius:var(--radius);
+  padding:28px;text-align:center;cursor:pointer;transition:border-color 0.15s;
+}
+.img-upload:hover{border-color:var(--brand)}
+.img-upload-icon{font-size:32px;margin-bottom:8px}
+.img-upload-text{font-size:13px;color:var(--text3)}
+.img-upload input[type=file]{display:none}
+.img-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.img-preview-item{position:relative;width:72px;height:72px;border-radius:8px;overflow:hidden}
+.img-preview-item img{width:100%;height:100%;object-fit:cover}
+.img-preview-remove{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;color:#fff}
+.btn-primary{
+  width:100%;padding:13px;border-radius:var(--radius);
+  background:var(--brand);color:#fff;font-size:15px;font-weight:700;
+  cursor:pointer;border:none;font-family:var(--font);
+  transition:opacity 0.15s,transform 0.15s;letter-spacing:-0.3px;
+}
+.btn-primary:hover{opacity:0.9}
+.btn-primary:active{transform:scale(0.98)}
+.btn-secondary{
+  width:100%;padding:11px;border-radius:var(--radius);
+  background:var(--bg4);color:var(--text2);font-size:14px;font-weight:600;
+  cursor:pointer;border:1px solid var(--border);font-family:var(--font);
+  transition:background 0.15s;
+}
+.btn-secondary:hover{background:var(--bg3)}
+
+/* ── TOGGLE ───────────────────────────────────── */
+.toggle-wrap{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)}
+.toggle-wrap:last-child{border-bottom:none}
+.toggle-label{font-size:14px;color:var(--text);font-weight:500}
+.toggle-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.toggle{position:relative;width:44px;height:24px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--bg4);border-radius:12px;cursor:pointer;transition:background 0.2s;border:1px solid var(--border)}
+.toggle input:checked+.toggle-track{background:var(--brand);border-color:var(--brand)}
+.toggle-thumb{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform 0.2s}
+.toggle input:checked~.toggle-thumb{transform:translateX(20px)}
+
+/* ── SEARCH MODAL ─────────────────────────────── */
+.search-overlay{
+  position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.85);
+  display:none;flex-direction:column;
+  animation:fade-in 0.15s;
+}
+.search-overlay.open{display:flex}
+.search-box{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:10px}
+.search-field{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:15px;color:var(--text);transition:border-color 0.15s}
+.search-field:focus{border-color:var(--brand);outline:none}
+.search-cancel{font-size:14px;color:var(--brand);font-weight:600;cursor:pointer;flex-shrink:0}
+.search-results{flex:1;overflow-y:auto;padding:8px 0}
+.search-suggestions{padding:12px 16px}
+.search-suggest-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.search-pill{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;background:var(--bg3);border:1px solid var(--border);color:var(--text2);margin:4px;cursor:pointer}
+
+/* ── DETAIL OVERLAY ───────────────────────────── */
+.detail-overlay{
+  position:fixed;inset:0;z-index:250;background:var(--bg);
+  display:none;flex-direction:column;overflow-y:auto;
+  animation:slide-in-right 0.25s cubic-bezier(0.25,1,0.5,1);
+}
+.detail-overlay.open{display:flex}
+@keyframes slide-in-right{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.detail-hero{
+  width:100%;height:220px;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:72px;position:relative;flex-shrink:0;
+}
+.detail-back{
+  position:absolute;top:16px;left:16px;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;color:#fff;
+}
+.detail-share{
+  position:absolute;top:16px;right:16px;
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;color:#fff;
+}
+.detail-body{padding:20px 16px;flex:1}
+.detail-name{font-family:var(--font);font-size:24px;font-weight:800;letter-spacing:-0.6px;margin-bottom:6px}
+.detail-tagline{font-size:14px;color:var(--text3);margin-bottom:14px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.detail-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.detail-info-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+.detail-info-label{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:4px}
+.detail-info-value{font-size:13px;color:var(--text);font-weight:600}
+.detail-section{font-family:var(--font);font-size:15px;font-weight:700;margin-bottom:10px;margin-top:20px}
+.detail-desc{font-size:14px;color:var(--text2);line-height:1.65}
+.detail-actions{display:flex;gap:10px;margin-top:20px;padding-bottom:24px}
+.detail-action-btn{
+  flex:1;padding:13px;border-radius:var(--radius);font-size:14px;font-weight:700;
+  cursor:pointer;border:none;font-family:var(--font);text-align:center;
+}
+.detail-action-btn.primary{background:var(--brand);color:#fff}
+.detail-action-btn.secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+
+/* ── STATS ROW ────────────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px 16px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.stat-num{font-family:var(--font);font-size:26px;font-weight:800;color:var(--brand);letter-spacing:-1px}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* ── PROFILE ──────────────────────────────────── */
+.profile-header{padding:28px 20px 20px;text-align:center}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:var(--brand-soft);border:2px solid var(--brand);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px}
+.profile-name{font-family:var(--font);font-size:20px;font-weight:700;margin-bottom:4px}
+.profile-since{font-size:12px;color:var(--text3)}
+.settings-section{padding:16px 16px 8px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.settings-item{
+  display:flex;align-items:center;gap:12px;padding:14px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.1s;
+}
+.settings-item:hover{background:var(--bg2)}
+.settings-icon{width:36px;height:36px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.settings-label{flex:1;font-size:14px;font-weight:500}
+.settings-value{font-size:12px;color:var(--text3)}
+.settings-arrow{font-size:16px;color:var(--text3)}
+
+/* ── TOAST ────────────────────────────────────── */
+.toast{
+  position:fixed;top:72px;left:50%;transform:translateX(-50%);
+  z-index:500;background:var(--bg3);border:1px solid var(--border);
+  border-radius:10px;padding:10px 18px;font-size:13px;font-weight:600;
+  display:none;align-items:center;gap:8px;white-space:nowrap;
+  animation:toast-in 0.25s cubic-bezier(0.34,1.1,0.64,1);
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.show{display:flex}
+@keyframes toast-in{from{opacity:0;transform:translateX(-50%) translateY(-8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── AGENDA ───────────────────────────────────── */
+.date-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 16px;scrollbar-width:none}
+.date-strip::-webkit-scrollbar{display:none}
+.date-btn{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:9px 14px;border-radius:var(--radius);flex-shrink:0;cursor:pointer;
+  background:var(--bg3);border:1px solid var(--border);transition:all 0.15s;
+}
+.date-btn.today{border-color:var(--brand);background:var(--brand-soft)}
+.date-btn.active{background:var(--brand);border-color:var(--brand)}
+.date-btn .dday{font-size:11px;color:var(--text3);font-weight:600}
+.date-btn.active .dday,.date-btn.today .dday{color:rgba(255,255,255,0.8)}
+.date-btn .dnum{font-family:var(--font);font-size:18px;font-weight:700;color:var(--text);line-height:1}
+.date-btn.active .dnum{color:#fff}
+
+/* ── CONTEXT BAR ──────────────────────────────── */
+.context-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:var(--bg2);
+  border:1px solid var(--border);margin:0 16px 16px;border-radius:var(--radius);
+}
+.ctx-item{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text3)}
+.ctx-val{font-weight:700;color:var(--text2);margin-left:2px}
+
+/* ── AUTH SCREEN ──────────────────────────────── */
+.auth-screen{
+  position:fixed;inset:0;z-index:400;
+  background:var(--bg);display:none;
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:32px 24px;text-align:center;
+}
+.auth-screen.show{display:flex}
+.auth-logo{font-family:var(--font);font-size:36px;font-weight:800;color:var(--brand);letter-spacing:-1.5px;margin-bottom:8px}
+.auth-tagline{font-size:15px;color:var(--text2);margin-bottom:48px;line-height:1.5;max-width:280px}
+.auth-btn-google{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  width:100%;max-width:320px;padding:14px 24px;border-radius:14px;
+  background:#fff;color:#1A1A1A;font-size:15px;font-weight:700;
+  cursor:pointer;border:none;font-family:var(--font);
+  box-shadow:0 2px 16px rgba(0,0,0,0.2);transition:transform 0.15s,box-shadow 0.15s;
+}
+.auth-btn-google:hover{transform:translateY(-1px);box-shadow:0 4px 24px rgba(0,0,0,0.3)}
+.auth-btn-google:active{transform:scale(0.98)}
+.auth-btn-google svg{width:20px;height:20px;flex-shrink:0}
+.auth-guest{margin-top:16px;font-size:13px;color:var(--text3);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.auth-terms{margin-top:32px;font-size:11px;color:var(--text3);max-width:280px;line-height:1.6}
+
+/* ── USER AVATAR ──────────────────────────────── */
+.user-avatar{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  object-fit:cover;border:2px solid var(--brand);cursor:pointer;
+}
+.user-avatar-placeholder{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:var(--brand-soft);border:2px solid var(--brand);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;cursor:pointer;color:var(--brand);font-weight:700;
+}
+
+/* ── USER MENU ────────────────────────────────── */
+.user-menu{
+  position:fixed;top:60px;right:12px;z-index:200;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--radius-lg);padding:8px;min-width:200px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  display:none;animation:fade-in 0.15s;
+}
+.user-menu.show{display:block}
+.user-menu-header{padding:10px 12px 10px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.user-menu-name{font-size:14px;font-weight:700;color:var(--text)}
+.user-menu-email{font-size:11px;color:var(--text3);margin-top:2px}
+.user-menu-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-radius:8px;cursor:pointer;font-size:13px;color:var(--text2);
+  transition:background 0.1s;
+}
+.user-menu-item:hover{background:var(--bg4)}
+.user-menu-item.danger{color:#f87171}
+
+/* ── MY CONTENT BADGE ─────────────────────────── */
+.mine-badge{
+  font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;
+  background:var(--brand-soft);color:var(--brand);border:1px solid rgba(255,68,34,0.3);
+}
+
+/* ── ADMIN ────────────────────────────────────── */
+.admin-tabs{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+.admin-tabs::-webkit-scrollbar{display:none}
+.admin-tab{padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--text2);transition:all 0.15s;flex-shrink:0}
+.admin-tab.active{background:var(--brand);border-color:var(--brand);color:#fff}
+.pending-card{background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:var(--radius-lg);padding:14px;margin:0 16px 10px}
+.pending-card.approved{border-left-color:var(--green)}
+.pending-card.rejected{border-left-color:#f87171;opacity:0.6}
+.pending-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.pending-emoji{font-size:28px;line-height:1;flex-shrink:0}
+.pending-info{flex:1;min-width:0}
+.pending-name{font-family:var(--font);font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px}
+.pending-meta{font-size:11px;color:var(--text3)}
+.pending-user{display:flex;align-items:center;gap:6px;margin:8px 0;padding:8px;background:var(--bg3);border-radius:8px}
+.pending-user-photo{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.pending-user-name{font-size:11px;color:var(--text2);font-weight:600}
+.pending-user-role{font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700}
+.role-explorer{background:var(--bg4);color:var(--text3)}
+.role-publisher{background:var(--blue-soft);color:var(--blue)}
+.role-business{background:var(--purple-soft);color:var(--purple)}
+.role-admin{background:var(--brand-soft);color:var(--brand)}
+.pending-desc{font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pending-actions{display:flex;gap:8px}
+.btn-approve{flex:1;padding:10px;border-radius:10px;background:var(--green);color:#fff;font-size:13px;font-weight:700;cursor:pointer;border:none;font-family:var(--font)}
+.btn-reject{flex:1;padding:10px;border-radius:10px;background:rgba(248,113,113,0.15);color:#f87171;font-size:13px;font-weight:700;cursor:pointer;border:1px solid rgba(248,113,113,0.3);font-family:var(--font)}
+.btn-delete{padding:10px 14px;border-radius:10px;background:rgba(248,113,113,0.15);color:#f87171;font-size:13px;font-weight:700;cursor:pointer;border:1px solid rgba(248,113,113,0.3);font-family:var(--font)}
+.admin-badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--brand);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.nav-btn{position:relative}
+.users-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;margin:0 16px 8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background 0.1s}
+.users-card:hover{background:var(--bg3)}
+.users-card-photo{width:40px;height:40px;border-radius:50%;object-fit:cover;flex-shrink:0;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:18px}
+.users-card-info{flex:1;min-width:0}
+.users-card-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px}
+.users-card-email{font-size:11px;color:var(--text3)}
+.role-select{background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--text);cursor:pointer;appearance:none;-webkit-appearance:none}
+.admin-stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 16px 16px}
+.admin-stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;text-align:center}
+.admin-stat-num{font-family:var(--font);font-size:28px;font-weight:800;color:var(--brand);letter-spacing:-1px}
+.admin-stat-lbl{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* ── UPGRADE PLAN ─────────────────────────────── */
+.plan-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:10px;cursor:pointer;transition:border-color 0.15s}
+.plan-card:hover{border-color:var(--brand)}
+.plan-card.recommended{border-color:var(--brand);background:var(--brand-soft)}
+.plan-name{font-family:var(--font);font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.plan-price{font-size:20px;font-weight:800;color:var(--brand);font-family:var(--font);margin-bottom:8px}
+.plan-features{list-style:none}
+.plan-features li{font-size:12px;color:var(--text2);padding:2px 0;display:flex;align-items:center;gap:6px}
+.plan-features li::before{content:'✓';color:var(--green);font-weight:700}
+
+/* ── IMAGE UPLOAD ─────────────────────────────── */
+.img-upload-zone{
+  width:100%;aspect-ratio:1/1;border-radius:var(--radius-lg);
+  border:2px dashed var(--border2);background:var(--bg3);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;
+}
+.img-upload-zone:hover{border-color:var(--brand);background:var(--brand-soft)}
+.img-upload-zone.has-image{border-style:solid;border-color:var(--border2)}
+.img-upload-zone img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.img-upload-zone input[type=file]{display:none}
+.img-upload-overlay{
+  position:absolute;inset:0;background:rgba(0,0,0,0.5);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 0.2s;
+}
+.img-upload-zone.has-image:hover .img-upload-overlay{opacity:1}
+.img-upload-icon{font-size:36px;margin-bottom:8px}
+.img-upload-text{font-size:13px;color:var(--text3);text-align:center;line-height:1.5}
+.img-upload-hint{font-size:11px;color:var(--text3);margin-top:6px}
+.img-upload-locked{
+  width:100%;aspect-ratio:1/1;border-radius:var(--radius-lg);
+  background:var(--bg4);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;
+}
+.img-upload-locked-icon{font-size:28px;opacity:0.4}
+.img-upload-locked-text{font-size:12px;color:var(--text3);text-align:center;line-height:1.5;padding:0 16px}
+.img-upload-locked-badge{font-size:11px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:4px 12px;border-radius:20px;cursor:pointer}
+.img-progress{
+  width:100%;height:3px;background:var(--bg4);border-radius:2px;
+  margin-top:8px;overflow:hidden;display:none;
+}
+.img-progress-bar{height:100%;background:var(--brand);border-radius:2px;width:0;transition:width 0.3s}
+
+/* ── FEED CARD WITH IMAGE ─────────────────────── */
+.card-with-image{flex-direction:column;padding:0;overflow:hidden}
+.card-image{width:100%;aspect-ratio:1/1;object-fit:cover;display:block}
+.card-image-placeholder{
+  width:100%;aspect-ratio:1/1;
+  display:flex;align-items:center;justify-content:center;font-size:64px;
+}
+.card-image-placeholder.food{background:rgba(255,68,34,0.12)}
+.card-image-placeholder.bar{background:rgba(59,130,246,0.12)}
+.card-image-placeholder.music{background:rgba(124,58,237,0.12)}
+.card-image-placeholder.sport{background:rgba(16,185,129,0.12)}
+.card-image-placeholder.art{background:rgba(245,158,11,0.12)}
+.card-image-placeholder.family{background:rgba(236,72,153,0.12)}
+.card-image-placeholder.default{background:var(--bg3)}
+.card-content{padding:12px 14px 14px}
+
+/* ── MY POSTS ─────────────────────────────────── */
+.my-post-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--radius-lg);margin:0 16px 10px;
+  overflow:hidden;cursor:pointer;transition:border-color 0.15s;
+}
+.my-post-card:hover{border-color:var(--border2)}
+.my-post-card.pending{border-left:3px solid var(--amber)}
+.my-post-card.approved{border-left:3px solid var(--green)}
+.my-post-card.rejected{border-left:3px solid #f87171;opacity:0.7}
+.my-post-inner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.my-post-thumb{
+  width:56px;height:56px;border-radius:10px;flex-shrink:0;
+  object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:24px;
+}
+.my-post-info{flex:1;min-width:0}
+.my-post-name{font-family:var(--font);font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.my-post-meta{font-size:11px;color:var(--text3);margin-bottom:6px}
+.my-post-status{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px}
+.status-pending{background:var(--amber-soft);color:var(--amber)}
+.status-approved{background:var(--green-soft);color:var(--green)}
+.status-rejected{background:rgba(248,113,113,0.15);color:#f87171}
+.my-post-actions{display:flex;gap:8px;padding:0 14px 12px}
+.my-post-edit-btn{
+  flex:1;padding:8px;border-radius:8px;font-size:12px;font-weight:700;
+  cursor:pointer;border:1px solid var(--border2);background:var(--bg3);
+  color:var(--text2);font-family:var(--font);transition:background 0.15s;
+}
+.my-post-edit-btn:hover{background:var(--bg4)}
+.my-post-reject-reason{
+  font-size:11px;color:#f87171;padding:0 14px 10px;
+  display:flex;align-items:flex-start;gap:5px;
+}
+
+/* ── GUEST LOCKED STATES ──────────────────────── */
+.nav-btn.guest-locked{opacity:0.45}
+.nav-btn.guest-locked .nav-icon::after{content:' 🔒';font-size:10px}
+.fab.guest-locked{opacity:0.7}
+
+/* ── RESPONSIVE ───────────────────────────────── */
+@media(min-width:640px){
+  .page{max-width:640px;margin:0 auto}
+  .bottom-nav{max-width:640px;margin:0 auto;left:50%;transform:translateX(-50%);border-radius:16px 16px 0 0}
+  .fab{right:calc(50% - 320px + 18px)}
+  .drawer{border-radius:20px;margin:auto;max-height:80vh;width:540px}
+  .overlay{align-items:center;justify-content:center}
+  .detail-overlay{max-width:640px;left:50%;transform:none}
+  .detail-overlay.open{transform:translateX(-50%);margin-left:0}
+}
+
+/* ── ZONE SWITCHER ────────────────────────────── */
+.zone-switcher{
+  display:flex;align-items:center;gap:6px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:20px;padding:4px 6px;cursor:pointer;
+  flex-shrink:0;transition:background 0.15s;
+}
+.zone-switcher:hover{background:var(--bg4)}
+.zone-pill{
+  display:flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:16px;font-size:11px;font-weight:700;
+  transition:all 0.2s;white-space:nowrap;
+}
+.zone-pill.active{background:var(--brand);color:#fff}
+.zone-pill.active.coast{background:var(--coast)}
+.zone-pill.inactive{color:var(--text3)}
+
+/* ── COSTA HOME ───────────────────────────────── */
+.coast-header{
+  background:linear-gradient(160deg,#07111A 0%,#0D2035 60%,#0a1d30 100%);
+  padding:20px 16px 24px;position:relative;overflow:hidden;
+}
+.coast-header::before{
+  content:'';position:absolute;bottom:-20px;left:-10%;right:-10%;
+  height:80px;
+  background:rgba(0,119,204,0.08);
+  border-radius:50%;
+}
+.coast-eyebrow{font-size:11px;font-weight:700;color:var(--coast-mid);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px}
+.coast-title{font-family:var(--font);font-size:26px;font-weight:800;color:#fff;letter-spacing:-0.8px;margin-bottom:4px;line-height:1.1}
+.coast-subtitle{font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:16px}
+.coast-search{
+  background:rgba(255,255,255,0.08);border:1px solid rgba(0,119,204,0.3);
+  border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px;cursor:pointer;
+}
+.coast-search-text{font-size:13px;color:rgba(255,255,255,0.35);flex:1}
+.coast-quick-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 16px;
+}
+.coast-quick-item{
+  background:var(--bg2);border:1px solid var(--coast-border);
+  border-radius:12px;padding:12px 8px;text-align:center;cursor:pointer;
+  transition:all 0.15s;
+}
+.coast-quick-item:hover{background:var(--coast-soft);border-color:var(--coast)}
+.coast-quick-icon{font-size:22px;margin-bottom:4px}
+.coast-quick-label{font-size:10px;font-weight:600;color:var(--text3)}
+.coast-section-title{
+  font-family:var(--font);font-size:14px;font-weight:700;
+  color:var(--coast-mid);text-transform:uppercase;letter-spacing:1px;
+  padding:16px 16px 8px;display:flex;align-items:center;gap:6px;
+}
+.coast-badge{
+  display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;
+  padding:2px 7px;border-radius:5px;background:var(--coast-soft);color:var(--coast-mid);
+}
+/* App body en modo costa */
+body.zone-costa{background:var(--coast-bg)}
+body.zone-costa .card{background:var(--coast-bg2);border-color:var(--coast-border)}
+body.zone-costa .card:hover{background:var(--coast-bg3)}
+body.zone-costa .bottom-nav{background:rgba(7,17,26,0.96)}
+body.zone-costa .top-header{background:rgba(7,17,26,0.92)}
+body.zone-costa .header-logo{color:var(--coast-mid)}
+/* Subzone selector en formularios */
+.subzone-wrap{display:none}
+.subzone-wrap.visible{display:block}
+
+/* ── ANIMATIONS ───────────────────────────────── */
+.fade-in{animation:fade-in 0.3s}
+.card,.hcard,.intent-card{animation:card-in 0.3s both}
+@keyframes card-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="alert"></div>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-logo">¿Qué hay<br>de bueno?</div>
+  <div class="auth-tagline">Descubre, comparte y vive lo mejor de tu ciudad.</div>
+  <button class="auth-btn-google" onclick="loginWithGoogle()">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+    </svg>
+    Continuar con Google
+  </button>
+  <div class="auth-guest" onclick="continueAsGuest()">Solo quiero explorar →</div>
+  <div class="auth-terms">Al registrarte aceptas nuestros términos de uso. Tu información no será compartida con terceros.</div>
+</div>
+
+<!-- USER MENU -->
+<div class="user-menu" id="user-menu">
+  <div class="user-menu-header">
+    <div class="user-menu-name" id="um-name">—</div>
+    <div class="user-menu-email" id="um-email">—</div>
+  </div>
+  <div id="um-logged-in" style="display:none">
+    <div class="user-menu-item" onclick="goTo('profile');closeUserMenu()">👤 Mi perfil</div>
+    <div class="user-menu-item" onclick="openDrawer('add-menu');closeUserMenu()">➕ Publicar</div>
+    <div class="user-menu-item danger" onclick="logoutUser();closeUserMenu()">🚪 Cerrar sesión</div>
+  </div>
+  <div id="um-guest">
+    <div class="user-menu-item" onclick="document.getElementById('auth-screen').classList.add('show');closeUserMenu()">🔑 Iniciar sesión con Google</div>
+    <div class="user-menu-item" onclick="goTo('explore');closeUserMenu()">🔭 Explorar contenido</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP
+══════════════════════════════════════ -->
+<div class="app">
+
+<!-- ── HEADER ──────────────────────────── -->
+<header class="top-header" id="top-header">
+  <!-- Zona switcher: reemplaza el logo estático -->
+  <div class="zone-switcher" onclick="toggleZoneSwitcher()" id="zone-switcher" aria-label="Cambiar zona">
+    <div class="zone-pill active" id="zone-pill-valdivia">🏙️ Valdivia</div>
+    <div class="zone-pill inactive" id="zone-pill-costa">🌊 Costa</div>
+  </div>
+  <div class="header-search" onclick="openSearch()" role="button" aria-label="Buscar">
+    <span>🔍</span>
+    <span id="header-search-text">¿Qué quieres hacer ahora?</span>
+  </div>
+  <div id="header-user-btn" onclick="toggleUserMenu()" aria-label="Mi cuenta">
+    <div class="user-avatar-placeholder" id="header-avatar">👤</div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════
+     PAGE: INICIO
+══════════════════════════════════════ -->
+<section class="page active" id="page-home">
+
+  <!-- Context bar -->
+  <div class="context-bar" id="ctx-bar">
+    <div class="ctx-item">📍 <span class="ctx-val" id="ctx-city">Detectando...</span></div>
+    <div class="ctx-item">🕐 <span class="ctx-val" id="ctx-time"></span></div>
+    <div class="ctx-item">🌡️ <span class="ctx-val" id="ctx-weather">—</span></div>
+  </div>
+
+  <!-- Live banner -->
+  <div class="live-banner" id="live-banner" onclick="openFirstEvent()">
+    <div class="live-eyebrow"><div class="live-dot"></div>En vivo ahora</div>
+    <div class="live-title" id="live-title">Cargando eventos...</div>
+    <div class="live-sub" id="live-sub">La ciudad está viva</div>
+    <div class="live-row">
+      <div class="live-time" id="live-time"></div>
+      <div class="live-cta">Ver →</div>
+    </div>
+  </div>
+
+  <!-- Intent grid -->
+  <div class="sec-header"><span class="sec-title">¿Qué quieres vivir?</span></div>
+  <div class="intent-grid" id="intent-grid">
+    <div class="intent-card" onclick="filterCategory('comida')"><div class="intent-icon">🍜</div><div class="intent-label">Tengo hambre</div><div class="intent-sub">Comer cerca ahora</div></div>
+    <div class="intent-card" onclick="filterCategory('bares')"><div class="intent-icon">🍸</div><div class="intent-label">Quiero tomar algo</div><div class="intent-sub">Bares y cócteles</div></div>
+    <div class="intent-card" onclick="filterCategory('musica')"><div class="intent-icon">🎵</div><div class="intent-label">Quiero salir</div><div class="intent-sub">Música y eventos</div></div>
+    <div class="intent-card" onclick="filterCategory('familia')"><div class="intent-icon">👨‍👩‍👧</div><div class="intent-label">Con mi familia</div><div class="intent-sub">Planes para todos</div></div>
+    <div class="intent-card" onclick="filterCategory('deporte')"><div class="intent-icon">🏃</div><div class="intent-label">Quiero moverme</div><div class="intent-sub">Deporte y naturaleza</div></div>
+    <div class="intent-card" onclick="surpriseMe()"><div class="intent-icon">✨</div><div class="intent-label">Sorpréndeme</div><div class="intent-sub">IA elige por ti</div></div>
+  </div>
+
+  <!-- Cerca de ti -->
+  <div class="sec-header">
+    <span class="sec-title">Cerca de ti</span>
+    <span class="sec-action" onclick="goToExplore()">Ver todo</span>
+  </div>
+  <div id="home-feed"></div>
+
+</section>
+
+<!-- ══════════════════════════════════════
+     PAGE: HOME COSTA
+══════════════════════════════════════ -->
+<section class="page" id="page-home-costa">
+
+  <!-- Header costero -->
+  <div class="coast-header">
+    <div class="coast-eyebrow">🌊 Costa Valdiviana</div>
+    <div class="coast-title">¿Qué hay de bueno?</div>
+    <div class="coast-subtitle">Descubre qué está pasando en la costa</div>
+    <div class="coast-search" onclick="openSearch()">
+      <span>🔍</span>
+      <span class="coast-search-text">¿Qué buscas en la costa?</span>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos costeros -->
+  <div class="coast-quick-grid" id="coast-quick-grid">
+    <div class="coast-quick-item" onclick="coastFilter('playa')">
+      <div class="coast-quick-icon">🌊</div>
+      <div class="coast-quick-label">Playas</div>
+    </div>
+    <div class="coast-quick-item" onclick="coastFilter('caleta')">
+      <div class="coast-quick-icon">⚓</div>
+      <div class="coast-quick-label">Caletas</div>
+    </div>
+    <div class="coast-quick-item" onclick="coastFilter('actividad')">
+      <div class="coast-quick-icon">🛶</div>
+      <div class="coast-quick-label">Actividades</div>
+    </div>
+    <div class="coast-quick-item" onclick="coastFilter('producto_mar')">
+      <div class="coast-quick-icon">🐟</div>
+      <div class="coast-quick-label">Productos</div>
+    </div>
+    <div class="coast-quick-item" onclick="coastFilter('gastronomia')">
+      <div class="coast-quick-icon">🍽️</div>
+      <div class="coast-quick-label">Comer</div>
+    </div>
+    <div class="coast-quick-item" onclick="coastFilter('alojamiento')">
+      <div class="coast-quick-icon">🏕️</div>
+      <div class="coast-quick-label">Alojar</div>
+    </div>
+    <div class="coast-quick-item" onclick="coastFilter('evento')">
+      <div class="coast-quick-icon">🎪</div>
+      <div class="coast-quick-label">Eventos</div>
+    </div>
+    <div class="coast-quick-item" onclick="surpriseMe()">
+      <div class="coast-quick-icon">✨</div>
+      <div class="coast-quick-label">Sorpresa</div>
+    </div>
+  </div>
+
+  <!-- Feed costero dinámico -->
+  <div class="coast-section-title">🔥 Está pasando</div>
+  <div id="coast-feed-recent"></div>
+
+  <div class="coast-section-title">🌊 Descubre la costa</div>
+  <div id="coast-feed-places"></div>
+
+</section>
+
+<!-- ══════════════════════════════════════
+     PAGE: EXPLORAR
+══════════════════════════════════════ -->
+<section class="page" id="page-explore">
+  <div class="sec-header"><span class="sec-title">Explorar</span></div>
+  <div class="chips-row" id="explore-chips">
+    <div class="chip active" onclick="exploreFilter(this,'todos')">🌎 Todos</div>
+    <div class="chip" onclick="exploreFilter(this,'comida')">🍜 Comida</div>
+    <div class="chip" onclick="exploreFilter(this,'bares')">🍸 Bares</div>
+    <div class="chip" onclick="exploreFilter(this,'musica')">🎵 Música</div>
+    <div class="chip" onclick="exploreFilter(this,'deporte')">🏃 Deporte</div>
+    <div class="chip" onclick="exploreFilter(this,'arte')">🎨 Arte</div>
+    <div class="chip" onclick="exploreFilter(this,'familia')">👨‍👩‍👧 Familia</div>
+    <div class="chip" onclick="exploreFilter(this,'emprendimiento')">🏪 Emprendedores</div>
+    <div class="chip" onclick="exploreFilter(this,'gratis')">🎁 Gratis</div>
+  </div>
+  <div id="explore-feed"></div>
+</section>
+
+<!-- ══════════════════════════════════════
+     PAGE: AGENDA
+══════════════════════════════════════ -->
+<section class="page" id="page-agenda">
+  <div class="sec-header"><span class="sec-title">Agenda</span></div>
+  <div class="date-strip" id="date-strip"></div>
+  <div id="agenda-feed"></div>
+</section>
+
+<!-- ══════════════════════════════════════
+     PAGE: GUARDADOS
+══════════════════════════════════════ -->
+<section class="page" id="page-saved">
+  <div class="sec-header"><span class="sec-title">Guardados</span></div>
+  <div id="saved-feed"></div>
+</section>
+
+<!-- ══════════════════════════════════════
+     PAGE: PERFIL / ADMIN
+══════════════════════════════════════ -->
+<section class="page" id="page-profile">
+  <div class="profile-header">
+    <div class="profile-avatar" id="profile-avatar-el">😊</div>
+    <div class="profile-name" id="profile-name">Mi perfil</div>
+    <div class="profile-since" id="profile-since">Usuario de ¿Qué hay de bueno?</div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="stat-places">0</div><div class="stat-lbl">Lugares</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-events">0</div><div class="stat-lbl">Eventos</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-saved">0</div><div class="stat-lbl">Guardados</div></div>
+  </div>
+
+  <!-- Mis publicaciones -->
+  <div class="sec-header">
+    <span class="sec-title">Mis publicaciones</span>
+    <span class="sec-action" onclick="openDrawer('add-menu')">+ Publicar</span>
+  </div>
+  <div id="my-posts-feed"></div>
+
+  <div class="settings-section" style="margin-top:8px">Publicar contenido</div>
+  <div class="settings-item" onclick="openDrawer('add-place')">
+    <div class="settings-icon">🏪</div>
+    <div><div class="settings-label">Agregar lugar / negocio</div><div class="settings-value">Restaurante, café, bar, tienda...</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div class="settings-item" onclick="openDrawer('add-event')">
+    <div class="settings-icon">📅</div>
+    <div><div class="settings-label">Publicar evento</div><div class="settings-value">Concierto, feria, taller, deporte...</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div class="settings-item" onclick="openDrawer('add-experience')">
+    <div class="settings-icon">🎒</div>
+    <div><div class="settings-label">Ofrecer experiencia</div><div class="settings-value">Tour, clase, aventura, servicio...</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div class="settings-item" onclick="openDrawer('add-emprendimiento')">
+    <div class="settings-icon">🛍️</div>
+    <div><div class="settings-label">Registrar emprendimiento</div><div class="settings-value">Emprendedor, artesano, creador...</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div class="settings-section">Configuración</div>
+  <div class="settings-item" onclick="openDrawer('profile-edit')">
+    <div class="settings-icon">👤</div>
+    <div><div class="settings-label">Editar perfil</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div class="settings-item" onclick="openDrawer('notif-settings')">
+    <div class="settings-icon">🔔</div>
+    <div><div class="settings-label">Notificaciones</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div class="settings-item" onclick="openDrawer('city-settings')">
+    <div class="settings-icon">🌆</div>
+    <div><div class="settings-label">Mi ciudad</div><div class="settings-value" id="settings-city-val">No configurada</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div class="settings-item" onclick="clearAllData()">
+    <div class="settings-icon">🗑️</div>
+    <div><div class="settings-label" style="color:#f87171">Borrar todos los datos</div></div>
+    <div class="settings-arrow">›</div>
+  </div>
+  <div style="height:20px"></div>
+</section>
+
+<!-- ══════════════════════════════════════
+     PAGE: ADMIN
+══════════════════════════════════════ -->
+<section class="page" id="page-admin" style="display:none">
+  <div class="sec-header"><span class="sec-title">🛡️ Panel Admin</span></div>
+  <div class="admin-stat-row" id="admin-stats"></div>
+  <!-- Filtro de zona -->
+  <div style="display:flex;gap:8px;padding:0 16px 12px">
+    <div id="admin-zone-all" onclick="setAdminZone('all')" style="flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;background:var(--brand);color:#fff">Todas</div>
+    <div id="admin-zone-valdivia" onclick="setAdminZone('valdivia')" style="flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--text3)">🏙️ Valdivia</div>
+    <div id="admin-zone-costa" onclick="setAdminZone('costa')" style="flex:1;padding:8px;border-radius:10px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--text3)">🌊 Costa</div>
+  </div>
+  <div class="admin-tabs">
+    <div class="admin-tab active" onclick="adminTab(this,'pending')">⏳ Pendientes</div>
+    <div class="admin-tab" onclick="adminTab(this,'approved')">✅ Aprobadas</div>
+    <div class="admin-tab" onclick="adminTab(this,'rejected')">❌ Rechazadas</div>
+    <div class="admin-tab" onclick="adminTab(this,'users')">👥 Usuarios</div>
+  </div>
+  <div id="admin-feed"></div>
+</section>
+
+<!-- ══════════════════════════════════════
+     BOTTOM NAV
+══════════════════════════════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="goTo('home')" aria-label="Inicio">
+    <span class="nav-icon">🏠</span><span>Inicio</span>
+  </button>
+  <button class="nav-btn" id="nav-explore" onclick="goTo('explore')" aria-label="Explorar">
+    <span class="nav-icon">🔭</span><span>Explorar</span>
+  </button>
+  <button class="nav-btn" id="nav-agenda" onclick="goTo('agenda')" aria-label="Agenda">
+    <span class="nav-icon">📅</span><span>Agenda</span>
+  </button>
+  <button class="nav-btn" id="nav-saved" onclick="goTo('saved')" aria-label="Guardados">
+    <span class="nav-icon">❤️</span><span>Guardados</span>
+  </button>
+  <button class="nav-btn" id="nav-profile" onclick="goTo('profile')" aria-label="Perfil">
+    <span class="nav-icon">👤</span><span>Perfil</span>
+  </button>
+  <button class="nav-btn" id="nav-admin" onclick="goTo('admin')" aria-label="Admin" style="display:none">
+    <span class="nav-icon">🛡️</span>
+    <span id="admin-pending-badge" style="position:absolute;top:6px;right:calc(50% - 18px);min-width:16px;height:16px;border-radius:8px;background:var(--brand);color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px"></span>
+    <span>Admin</span>
+  </button>
+</nav>
+
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════
+     FAB
+══════════════════════════════════════ -->
+<button class="fab" id="fab" onclick="openAddMenu()" aria-label="Agregar contenido">+</button>
+
+<!-- ══════════════════════════════════════
+     SEARCH OVERLAY
+══════════════════════════════════════ -->
+<div class="search-overlay" id="search-overlay" role="dialog" aria-label="Buscar">
+  <div class="search-box">
+    <input class="search-field" id="search-field" type="search" placeholder="¿Qué quieres hacer?" autocomplete="off" oninput="doSearch(this.value)" autofocus>
+    <div class="search-cancel" onclick="closeSearch()">Cancelar</div>
+  </div>
+  <div class="search-results" id="search-results">
+    <div class="search-suggestions">
+      <div class="search-suggest-title">Intenciones populares</div>
+      <span class="search-pill" onclick="applySearch('almorzar cerca')">🍜 Almorzar cerca</span>
+      <span class="search-pill" onclick="applySearch('café para trabajar')">☕ Café para trabajar</span>
+      <span class="search-pill" onclick="applySearch('salir esta noche')">🌙 Salir esta noche</span>
+      <span class="search-pill" onclick="applySearch('plan familiar')">👨‍👩‍👧 Plan familiar</span>
+      <span class="search-pill" onclick="applySearch('actividad gratis')">🎁 Actividad gratis</span>
+      <span class="search-pill" onclick="applySearch('deporte al aire libre')">🏃 Deporte al aire libre</span>
+      <span class="search-pill" onclick="applySearch('música en vivo')">🎵 Música en vivo</span>
+      <span class="search-pill" onclick="applySearch('evento hoy')">⚡ Evento hoy</span>
+    </div>
+    <div id="search-live-results"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     OVERLAYS / DRAWERS
+══════════════════════════════════════ -->
+
+<!-- ADD PLACE -->
+<div class="overlay" id="drawer-add-place" onclick="overlayClick(event,'drawer-add-place')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">🏪 Agregar lugar</div>
+      <div class="drawer-close" onclick="closeDrawer('add-place')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">Nombre del lugar *</label>
+        <input class="form-input" id="place-name" placeholder="ej. La Leña Pizzería" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categoría *</label>
+        <select class="form-select" id="place-cat">
+          <option value="">Selecciona una categoría</option>
+          <option value="comida">🍜 Restaurante / Comida</option>
+          <option value="cafe">☕ Café / Pastelería</option>
+          <option value="bares">🍸 Bar / Pub / Discoteca</option>
+          <option value="musica">🎵 Música en vivo / Karaoke</option>
+          <option value="arte">🎨 Arte / Cultura / Teatro</option>
+          <option value="deporte">🏃 Deporte / Aventura</option>
+          <option value="familia">👨‍👩‍👧 Familia / Niños</option>
+          <option value="tienda">🛍️ Tienda / Comercio</option>
+          <option value="servicio">🔧 Servicio / Profesional</option>
+          <option value="naturaleza">🌿 Naturaleza / Turismo</option>
+          <option value="emprendimiento">🏪 Emprendimiento</option>
+        </select>
+      </div>
+      <!-- ZONA -->
+      <div class="form-group">
+        <label class="form-label">¿Dónde ocurre? *</label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <div class="zone-pill active" id="place-zone-valdivia" onclick="setFormZone('place','valdivia')" style="background:var(--brand);color:#fff;cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;justify-content:center;display:flex">🏙️ Valdivia</div>
+          <div class="zone-pill inactive" id="place-zone-costa" onclick="setFormZone('place','costa')" style="background:var(--bg3);border:1px solid var(--border);color:var(--text3);cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;justify-content:center;display:flex">🌊 Costa</div>
+        </div>
+        <input type="hidden" id="place-zone" value="valdivia">
+      </div>
+      <div class="form-group subzone-wrap" id="place-subzone-wrap">
+        <label class="form-label">Subzona (opcional)</label>
+        <select class="form-select" id="place-subzone">
+          <option value="">Selecciona un sector</option>
+          <option value="niebla">Niebla</option>
+          <option value="los-molinos">Los Molinos</option>
+          <option value="corral">Corral</option>
+          <option value="chaihuin">Chaihuín</option>
+          <option value="huiro">Huiro</option>
+          <option value="pelche">Pelche</option>
+          <option value="otra">Otra</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ciudad *</label>
+          <input class="form-input" id="place-city" placeholder="ej. Valdivia">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Barrio / Sector</label>
+          <input class="form-input" id="place-sector" placeholder="ej. Centro">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <textarea class="form-input form-textarea" id="place-desc" placeholder="Cuéntanos qué hace especial a este lugar..." maxlength="500"></textarea>
+        <div class="form-hint">Máx. 500 caracteres</div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Horario apertura</label>
+          <input class="form-input" id="place-open" type="time" placeholder="09:00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Horario cierre</label>
+          <input class="form-input" id="place-close" type="time" placeholder="22:00">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rango de precio</label>
+        <select class="form-select" id="place-price">
+          <option value="">Sin especificar</option>
+          <option value="gratis">🎁 Gratis</option>
+          <option value="$">$ Económico</option>
+          <option value="$$">$$ Moderado</option>
+          <option value="$$$">$$$ Premium</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contacto / WhatsApp</label>
+        <input class="form-input" id="place-phone" type="tel" placeholder="+56 9 1234 5678">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instagram / Web</label>
+        <input class="form-input" id="place-web" placeholder="@milugar o https://...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Etiquetas</label>
+        <div class="tag-picker" id="place-tags">
+          <span class="tag-pick" onclick="toggleTag(this)">Acepta mascotas</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Con terraza</span>
+          <span class="tag-pick" onclick="toggleTag(this)">WiFi gratis</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Estacionamiento</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Apto niños</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Opciones veganas</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Sin gluten</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Música en vivo</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Delivery</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Para llevar</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Reserva requerida</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Acceso silla de ruedas</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Afiche / Foto principal</label>
+        <div id="place-img-upload-wrap"></div>
+        <div class="img-progress" id="place-img-progress"><div class="img-progress-bar" id="place-img-progress-bar"></div></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Emoji representativo</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px" id="emoji-picker-place">
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🍕')">🍕</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','☕')">☕</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🍸')">🍸</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🎵')">🎵</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🏪')">🏪</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🎨')">🎨</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🏛️')">🏛️</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🌿')">🌿</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🍜')">🍜</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🎭')">🎭</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🏄')">🏄</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('place','🛍️')">🛍️</span>
+        </div>
+        <div style="margin-top:8px;font-size:13px;color:var(--text3)">Emoji seleccionado: <span id="place-emoji-preview" style="font-size:20px">🏪</span></div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" onclick="savePlace()">Publicar lugar</button>
+      <div style="height:10px"></div>
+      <button class="btn-secondary" onclick="closeDrawer('add-place')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EVENT -->
+<div class="overlay" id="drawer-add-event" onclick="overlayClick(event,'drawer-add-event')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">📅 Publicar evento</div>
+      <div class="drawer-close" onclick="closeDrawer('add-event')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">Nombre del evento *</label>
+        <input class="form-input" id="ev-name" placeholder="ej. Jazz en vivo — Café Torrente" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo de evento *</label>
+        <select class="form-select" id="ev-type">
+          <option value="">Selecciona el tipo</option>
+          <option value="musica">🎵 Música en vivo / Concierto</option>
+          <option value="teatro">🎭 Teatro / Danza / Circo</option>
+          <option value="feria">🏪 Feria / Mercado / Expo</option>
+          <option value="deporte">🏃 Deporte / Running / Trekking</option>
+          <option value="taller">📚 Taller / Clase / Charla</option>
+          <option value="gastronomia">🍴 Gastronomía / Degustación</option>
+          <option value="arte">🎨 Arte / Exposición / Fotografía</option>
+          <option value="cine">🎬 Cine / Audiovisual</option>
+          <option value="comunidad">🤝 Comunidad / Voluntariado</option>
+          <option value="otro">📌 Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción del evento</label>
+        <textarea class="form-input form-textarea" id="ev-desc" placeholder="Describe qué pasará, quién puede venir, qué se necesita..." maxlength="600"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Fecha *</label>
+          <input class="form-input" id="ev-date" type="date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Hora de inicio *</label>
+          <input class="form-input" id="ev-time" type="time">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Hora de término</label>
+          <input class="form-input" id="ev-end-time" type="time">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Entrada</label>
+          <select class="form-select" id="ev-price">
+            <option value="gratis">🎁 Entrada gratuita</option>
+            <option value="pago">💳 Con valor</option>
+            <option value="sugerido">🎩 Aporte voluntario</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" id="ev-price-val-wrap" style="display:none">
+        <label class="form-label">Valor de entrada</label>
+        <input class="form-input" id="ev-price-val" placeholder="ej. $5.000" type="text">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lugar donde se realiza</label>
+        <input class="form-input" id="ev-venue" placeholder="ej. Café Torrente, Parque Saval...">
+      </div>
+      <!-- ZONA -->
+      <div class="form-group">
+        <label class="form-label">¿Dónde ocurre?</label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <div class="zone-pill active" id="ev-zone-valdivia" onclick="setFormZone('ev','valdivia')" style="background:var(--brand);color:#fff;cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;justify-content:center;display:flex">🏙️ Valdivia</div>
+          <div class="zone-pill inactive" id="ev-zone-costa" onclick="setFormZone('ev','costa')" style="background:var(--bg3);border:1px solid var(--border);color:var(--text3);cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;justify-content:center;display:flex">🌊 Costa</div>
+        </div>
+        <input type="hidden" id="ev-zone" value="valdivia">
+      </div>
+      <div class="form-group subzone-wrap" id="ev-subzone-wrap">
+        <label class="form-label">Subzona (opcional)</label>
+        <select class="form-select" id="ev-subzone">
+          <option value="">Selecciona un sector</option>
+          <option value="niebla">Niebla</option>
+          <option value="los-molinos">Los Molinos</option>
+          <option value="corral">Corral</option>
+          <option value="chaihuin">Chaihuín</option>
+          <option value="huiro">Huiro</option>
+          <option value="pelche">Pelche</option>
+          <option value="otra">Otra</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ciudad *</label>
+          <input class="form-input" id="ev-city" placeholder="ej. Valdivia">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dirección</label>
+          <input class="form-input" id="ev-address" placeholder="ej. O'Higgins 1234">
+        </div>
+      </div>
+        <input class="form-input" id="ev-capacity" type="number" placeholder="ej. 100 (dejar vacío si no hay límite)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contacto / Inscripción</label>
+        <input class="form-input" id="ev-contact" placeholder="WhatsApp, email, link de inscripción...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Etiquetas</label>
+        <div class="tag-picker" id="ev-tags">
+          <span class="tag-pick" onclick="toggleTag(this)">Apto todo público</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Para adultos</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Para niños</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Al aire libre</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Con previa</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Pet friendly</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Sin inscripción</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Cupos limitados</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Artistas locales</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Con barra</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Afiche del evento</label>
+        <div id="event-img-upload-wrap"></div>
+        <div class="img-progress" id="event-img-progress"><div class="img-progress-bar" id="event-img-progress-bar"></div></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Emoji del evento</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','🎵')">🎵</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','🎭')">🎭</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','🏪')">🏪</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','🏃')">🏃</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','📚')">📚</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','🎬')">🎬</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','🎨')">🎨</span>
+          <span style="padding:8px;font-size:22px;cursor:pointer;border-radius:8px;background:var(--bg3);border:1px solid var(--border)" onclick="setEmoji('event','🍴')">🍴</span>
+        </div>
+        <div style="margin-top:8px;font-size:13px;color:var(--text3)">Emoji: <span id="event-emoji-preview" style="font-size:20px">🎵</span></div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" onclick="saveEvent()">Publicar evento</button>
+      <div style="height:10px"></div>
+      <button class="btn-secondary" onclick="closeDrawer('add-event')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EXPERIENCE -->
+<div class="overlay" id="drawer-add-experience" onclick="overlayClick(event,'drawer-add-experience')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">🎒 Ofrecer experiencia</div>
+      <div class="drawer-close" onclick="closeDrawer('add-experience')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">Nombre de la experiencia *</label>
+        <input class="form-input" id="exp-name" placeholder="ej. Kayak al amanecer en el Río Calle-Calle" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo *</label>
+        <select class="form-select" id="exp-type">
+          <option value="">Selecciona</option>
+          <option value="aventura">🏄 Aventura / Deporte extremo</option>
+          <option value="naturaleza">🌿 Naturaleza / Trekking</option>
+          <option value="gastronomia">🍴 Experiencia gastronómica</option>
+          <option value="cultural">🎨 Cultural / Artística</option>
+          <option value="bienestar">🧘 Bienestar / Meditación</option>
+          <option value="tour">🗺️ Tour / Recorrido</option>
+          <option value="clase">📚 Clase / Taller</option>
+          <option value="fotografia">📷 Fotografía</option>
+          <option value="otro">📌 Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción detallada</label>
+        <textarea class="form-input form-textarea" id="exp-desc" placeholder="Describe la experiencia, qué incluye, qué nivel de condición física se necesita..." maxlength="700" style="min-height:110px"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Duración</label>
+          <input class="form-input" id="exp-duration" placeholder="ej. 3 horas">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Precio por persona</label>
+          <input class="form-input" id="exp-price" placeholder="ej. $15.000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Mín. personas</label>
+          <input class="form-input" id="exp-min" type="number" placeholder="1">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Máx. personas</label>
+          <input class="form-input" id="exp-max" type="number" placeholder="10">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Dónde ocurre?</label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <div id="exp-zone-valdivia" onclick="setFormZone('exp','valdivia')" style="background:var(--brand);color:#fff;cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;text-align:center">🏙️ Valdivia</div>
+          <div id="exp-zone-costa" onclick="setFormZone('exp','costa')" style="background:var(--bg3);border:1px solid var(--border);color:var(--text3);cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;text-align:center">🌊 Costa</div>
+        </div>
+        <input type="hidden" id="exp-zone" value="valdivia">
+      </div>
+      <div class="form-group subzone-wrap" id="exp-subzone-wrap">
+        <label class="form-label">Subzona (opcional)</label>
+        <select class="form-select" id="exp-subzone">
+          <option value="">Selecciona un sector</option>
+          <option value="niebla">Niebla</option>
+          <option value="los-molinos">Los Molinos</option>
+          <option value="corral">Corral</option>
+          <option value="chaihuin">Chaihuín</option>
+          <option value="huiro">Huiro</option>
+          <option value="pelche">Pelche</option>
+          <option value="otra">Otra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ciudad / Punto de encuentro</label>
+        <input class="form-input" id="exp-city" placeholder="ej. Valdivia, Muelle Fluvial">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Disponibilidad</label>
+        <select class="form-select" id="exp-avail">
+          <option value="todos">Todos los días</option>
+          <option value="semana">Lunes a viernes</option>
+          <option value="finde">Fines de semana</option>
+          <option value="agenda">Por agenda (contactar)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué incluye?</label>
+        <div class="tag-picker" id="exp-includes">
+          <span class="tag-pick" onclick="toggleTag(this)">Equipamiento</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Transporte</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Alimentación</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Guía experto</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Seguro</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Fotos</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Certificado</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Contacto</label>
+        <input class="form-input" id="exp-contact" placeholder="WhatsApp, Instagram, email...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Foto / Afiche de la experiencia</label>
+        <div id="exp-img-upload-wrap"></div>
+        <div class="img-progress" id="exp-img-progress"><div class="img-progress-bar" id="exp-img-progress-bar"></div></div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" onclick="saveExperience()">Publicar experiencia</button>
+      <div style="height:10px"></div>
+      <button class="btn-secondary" onclick="closeDrawer('add-experience')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD EMPRENDIMIENTO -->
+<div class="overlay" id="drawer-add-emprendimiento" onclick="overlayClick(event,'drawer-add-emprendimiento')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">🛍️ Registrar emprendimiento</div>
+      <div class="drawer-close" onclick="closeDrawer('add-emprendimiento')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">Nombre del emprendimiento *</label>
+        <input class="form-input" id="emp-name" placeholder="ej. Cerámica Sur, Miel del Bosque..." maxlength="80">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Rubro *</label>
+        <select class="form-select" id="emp-cat">
+          <option value="">Selecciona el rubro</option>
+          <option value="artesania">🪡 Artesanía / Manualidades</option>
+          <option value="alimentos">🍯 Alimentos / Bebidas artesanales</option>
+          <option value="moda">👗 Moda / Indumentaria</option>
+          <option value="belleza">💄 Belleza / Cosmética natural</option>
+          <option value="decoracion">🏠 Decoración / Hogar</option>
+          <option value="tecnologia">💻 Tecnología / Software</option>
+          <option value="servicios">🔧 Servicios profesionales</option>
+          <option value="salud">💊 Salud / Bienestar</option>
+          <option value="educacion">📚 Educación / Tutorías</option>
+          <option value="arte">🎨 Arte / Diseño gráfico</option>
+          <option value="gastronomia">🍳 Gastronomía / Catering</option>
+          <option value="otro">📌 Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Dónde opera?</label>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <div id="emp-zone-valdivia" onclick="setFormZone('emp','valdivia')" style="background:var(--brand);color:#fff;cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;text-align:center">🏙️ Valdivia</div>
+          <div id="emp-zone-costa" onclick="setFormZone('emp','costa')" style="background:var(--bg3);border:1px solid var(--border);color:var(--text3);cursor:pointer;border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;flex:1;text-align:center">🌊 Costa</div>
+        </div>
+        <input type="hidden" id="emp-zone" value="valdivia">
+      </div>
+      <div class="form-group subzone-wrap" id="emp-subzone-wrap">
+        <label class="form-label">Subzona (opcional)</label>
+        <select class="form-select" id="emp-subzone">
+          <option value="">Selecciona un sector</option>
+          <option value="niebla">Niebla</option>
+          <option value="los-molinos">Los Molinos</option>
+          <option value="corral">Corral</option>
+          <option value="chaihuin">Chaihuín</option>
+          <option value="huiro">Huiro</option>
+          <option value="pelche">Pelche</option>
+          <option value="otra">Otra</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Historia / Descripción</label>
+        <textarea class="form-input form-textarea" id="emp-desc" placeholder="Cuéntanos tu historia. ¿Qué te motivó a emprender? ¿Qué te hace especial?" maxlength="600"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué ofreces? (productos o servicios principales)</label>
+        <textarea class="form-input form-textarea" id="emp-products" placeholder="ej. Tazas de cerámica, platos, jarrones hechos a mano con arcilla local..." style="min-height:70px" maxlength="400"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Ciudad *</label>
+          <input class="form-input" id="emp-city" placeholder="ej. Valdivia">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Años en operación</label>
+          <input class="form-input" id="emp-years" type="number" placeholder="ej. 3">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Cómo vende?</label>
+        <div class="tag-picker" id="emp-channels">
+          <span class="tag-pick" onclick="toggleTag(this)">Ferias locales</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Instagram</span>
+          <span class="tag-pick" onclick="toggleTag(this)">WhatsApp</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Tienda propia</span>
+          <span class="tag-pick" onclick="toggleTag(this)">A domicilio</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Encargos</span>
+          <span class="tag-pick" onclick="toggleTag(this)">Tienda online</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Instagram</label>
+        <input class="form-input" id="emp-ig" placeholder="@miemprendimiento">
+      </div>
+      <div class="form-group">
+        <label class="form-label">WhatsApp de contacto</label>
+        <input class="form-input" id="emp-wa" type="tel" placeholder="+56 9 1234 5678">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Foto del emprendimiento</label>
+        <div id="emp-img-upload-wrap"></div>
+        <div class="img-progress" id="emp-img-progress"><div class="img-progress-bar" id="emp-img-progress-bar"></div></div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" onclick="saveEmprendimiento()">Registrar emprendimiento</button>
+      <div style="height:10px"></div>
+      <button class="btn-secondary" onclick="closeDrawer('add-emprendimiento')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE EDIT -->
+<div class="overlay" id="drawer-profile-edit" onclick="overlayClick(event,'drawer-profile-edit')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">👤 Editar perfil</div>
+      <div class="drawer-close" onclick="closeDrawer('profile-edit')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">Nombre</label>
+        <input class="form-input" id="prof-name" placeholder="Tu nombre o apodo">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ciudad principal</label>
+        <input class="form-input" id="prof-city" placeholder="ej. Valdivia">
+      </div>
+      <div class="form-group">
+        <label class="form-label">¿Qué te interesa?</label>
+        <div class="tag-picker" id="prof-interests">
+          <span class="tag-pick" onclick="toggleTag(this)">🍜 Gastronomía</span>
+          <span class="tag-pick" onclick="toggleTag(this)">🎵 Música</span>
+          <span class="tag-pick" onclick="toggleTag(this)">🎨 Arte y cultura</span>
+          <span class="tag-pick" onclick="toggleTag(this)">🏃 Deporte</span>
+          <span class="tag-pick" onclick="toggleTag(this)">🌿 Naturaleza</span>
+          <span class="tag-pick" onclick="toggleTag(this)">👨‍👩‍👧 Familia</span>
+          <span class="tag-pick" onclick="toggleTag(this)">🎭 Teatro</span>
+          <span class="tag-pick" onclick="toggleTag(this)">🎁 Gratis</span>
+          <span class="tag-pick" onclick="toggleTag(this)">🎒 Aventura</span>
+          <span class="tag-pick" onclick="toggleTag(this)">📸 Fotografía</span>
+        </div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" onclick="saveProfile()">Guardar perfil</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="overlay" id="drawer-notif-settings" onclick="overlayClick(event,'drawer-notif-settings')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">🔔 Notificaciones</div>
+      <div class="drawer-close" onclick="closeDrawer('notif-settings')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="toggle-wrap">
+        <div><div class="toggle-label">Eventos nuevos en tu ciudad</div><div class="toggle-sub">Te avisamos cuando se publica algo nuevo</div></div>
+        <label class="toggle"><input type="checkbox" id="notif-events" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+      </div>
+      <div class="toggle-wrap">
+        <div><div class="toggle-label">Lugares abiertos cerca</div><div class="toggle-sub">Geofencing al pasar por un lugar relevante</div></div>
+        <label class="toggle"><input type="checkbox" id="notif-nearby"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+      </div>
+      <div class="toggle-wrap">
+        <div><div class="toggle-label">Recordatorio de eventos guardados</div><div class="toggle-sub">1 hora antes del evento</div></div>
+        <label class="toggle"><input type="checkbox" id="notif-reminders" checked><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+      </div>
+      <div class="toggle-wrap">
+        <div><div class="toggle-label">Tendencias del día</div><div class="toggle-sub">Qué está popular ahora en tu ciudad</div></div>
+        <label class="toggle"><input type="checkbox" id="notif-trends"><div class="toggle-track"></div><div class="toggle-thumb"></div></label>
+      </div>
+      <div style="height:20px"></div>
+      <button class="btn-primary" onclick="saveNotifSettings()">Guardar configuración</button>
+    </div>
+  </div>
+</div>
+
+<!-- CITY SETTINGS -->
+<div class="overlay" id="drawer-city-settings" onclick="overlayClick(event,'drawer-city-settings')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">🌆 Mi ciudad</div>
+      <div class="drawer-close" onclick="closeDrawer('city-settings')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">Ciudad activa</label>
+        <select class="form-select" id="city-select">
+          <option value="Valdivia">Valdivia</option>
+          <option value="Osorno">Osorno</option>
+          <option value="Puerto Montt">Puerto Montt</option>
+          <option value="Temuco">Temuco</option>
+          <option value="Concepción">Concepción</option>
+          <option value="Santiago">Santiago</option>
+          <option value="Villarrica">Villarrica</option>
+          <option value="Pucón">Pucón</option>
+          <option value="Castro">Castro</option>
+          <option value="Otra">Otra ciudad</option>
+        </select>
+      </div>
+      <div class="form-group" id="city-other-wrap" style="display:none">
+        <label class="form-label">Ingresa tu ciudad</label>
+        <input class="form-input" id="city-other-input" placeholder="Nombre de tu ciudad">
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" onclick="saveCity()">Confirmar ciudad</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MENU SHORTCUT -->
+<div class="overlay" id="drawer-add-menu" onclick="overlayClick(event,'drawer-add-menu')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">¿Qué quieres publicar?</div>
+      <div class="drawer-close" onclick="closeDrawer('add-menu')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="settings-item" style="flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;background:var(--bg3)" onclick="closeDrawer('add-menu');openDrawer('add-place')">
+          <div style="font-size:28px;margin-bottom:8px">🏪</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Lugar / Negocio</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">Restaurante, café, bar, tienda...</div>
+        </div>
+        <div class="settings-item" style="flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;background:var(--bg3)" onclick="closeDrawer('add-menu');openDrawer('add-event')">
+          <div style="font-size:28px;margin-bottom:8px">📅</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Evento</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">Concierto, feria, taller...</div>
+        </div>
+        <div class="settings-item" style="flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;background:var(--bg3)" onclick="closeDrawer('add-menu');openDrawer('add-experience')">
+          <div style="font-size:28px;margin-bottom:8px">🎒</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Experiencia</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">Kayak, tour, clase, aventura...</div>
+        </div>
+        <div class="settings-item" style="flex-direction:column;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;background:var(--bg3)" onclick="closeDrawer('add-menu');openDrawer('add-emprendimiento')">
+          <div style="font-size:28px;margin-bottom:8px">🛍️</div>
+          <div style="font-size:13px;font-weight:700;color:var(--text)">Emprendimiento</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">Artesano, creador, servicio...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PUBLICATION -->
+<div class="overlay" id="drawer-edit-post" onclick="overlayClick(event,'edit-post')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title" id="edit-drawer-title">✏️ Editar publicación</div>
+      <div class="drawer-close" onclick="closeDrawer('edit-post')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <div class="form-group">
+        <label class="form-label">Nombre *</label>
+        <input class="form-input" id="edit-name" placeholder="Nombre" maxlength="80">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <textarea class="form-input form-textarea" id="edit-desc" placeholder="Descripción..." maxlength="600"></textarea>
+      </div>
+      <!-- Campos dinámicos según tipo -->
+      <div id="edit-extra-fields"></div>
+      <!-- Imagen -->
+      <div class="form-group">
+        <label class="form-label">Afiche / Foto</label>
+        <div id="edit-img-wrap"></div>
+        <div class="img-progress" id="edit-img-progress"><div class="img-progress-bar" id="edit-img-progress-bar"></div></div>
+      </div>
+      <div style="height:16px"></div>
+      <button class="btn-primary" onclick="saveEdit()">Guardar cambios</button>
+      <div style="height:10px"></div>
+      <button class="btn-secondary" style="color:#f87171;border-color:rgba(248,113,113,0.3)" onclick="deleteMyPost()">🗑️ Eliminar publicación</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE PLAN -->
+<div class="overlay" id="drawer-upgrade-plan" onclick="overlayClick(event,'upgrade-plan')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <div class="drawer-title">🚀 Elige tu plan</div>
+      <div class="drawer-close" onclick="closeDrawer('upgrade-plan')">✕</div>
+    </div>
+    <div class="drawer-body">
+      <p style="font-size:13px;color:var(--text3);margin-bottom:16px">Para publicar contenido necesitas activar un plan. Contacta al administrador para activar el tuyo.</p>
+      <div class="plan-card">
+        <div class="plan-name">🙋 Publicador Individual</div>
+        <div class="plan-price">Gratis</div>
+        <ul class="plan-features">
+          <li>2 publicaciones activas</li>
+          <li>Eventos y experiencias</li>
+          <li>Sin imágenes</li>
+        </ul>
+      </div>
+      <div class="plan-card recommended">
+        <div class="plan-name">🏪 Comercio Básico</div>
+        <div class="plan-price">$5.990 CLP/mes</div>
+        <ul class="plan-features">
+          <li>5 publicaciones activas</li>
+          <li>1 imagen por publicación</li>
+          <li>Estadísticas básicas</li>
+          <li>Badge verificado</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">🚀 Comercio Pro</div>
+        <div class="plan-price">$14.990 CLP/mes</div>
+        <ul class="plan-features">
+          <li>Publicaciones ilimitadas</li>
+          <li>Hasta 5 imágenes</li>
+          <li>Estadísticas avanzadas</li>
+          <li>1 destacado mensual</li>
+          <li>Notificación push mensual</li>
+        </ul>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn-primary" onclick="requestPlanUpgrade()">Solicitar activación</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div class="detail-overlay" id="detail-overlay">
+  <div class="detail-hero" id="detail-hero">
+    <div class="detail-back" onclick="closeDetail()">←</div>
+    <div class="detail-share" onclick="shareItem()">↗</div>
+    <span id="detail-emoji" style="font-size:80px"></span>
+  </div>
+  <div class="detail-body">
+    <div class="detail-name" id="detail-name"></div>
+    <div class="detail-tagline" id="detail-tagline"></div>
+    <div class="detail-tags" id="detail-tags"></div>
+    <div class="detail-info-grid" id="detail-info-grid"></div>
+    <div class="detail-section">Descripción</div>
+    <div class="detail-desc" id="detail-desc"></div>
+    <div class="detail-actions" id="detail-actions"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SCRIPT
+══════════════════════════════════════ -->
+<script type="module">
+// ─── FIREBASE ──────────────────────────
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, onSnapshot, query, orderBy, where, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAWLT8ohR1KcTLCgnv6Z59fazgo8s4H8lY",
+  authDomain: "quehaydebueno-8a9b6.firebaseapp.com",
+  databaseURL: "https://quehaydebueno-8a9b6-default-rtdb.firebaseio.com",
+  projectId: "quehaydebueno-8a9b6",
+  storageBucket: "quehaydebueno-8a9b6.firebasestorage.app",
+  messagingSenderId: "642411460190",
+  appId: "1:642411460190:web:020b2c852fb45054b8a6cf",
+  measurementId: "G-BM355Y7QXZ"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const storage = getStorage(app);
+const googleProvider = new GoogleAuthProvider();
+
+// ─── ESTADO DE USUARIO ──────────────────
+let currentUser = null;
+let currentUserRole = 'explorer'; // explorer | publisher | business | admin
+
+// ─── COLECCIONES FIRESTORE ──────────────
+const COLS = {
+  places: collection(db,'places'),
+  events: collection(db,'events'),
+  experiences: collection(db,'experiences'),
+  emprendimientos: collection(db,'emprendimientos'),
+  users: collection(db,'users')
+};
+
+// ─── CACHE LOCAL (para búsqueda y guardados) ─
+const localDB = {
+  get(k){try{return JSON.parse(localStorage.getItem('qhdb_'+k))||[]}catch{return[]}},
+  set(k,v){localStorage.setItem('qhdb_'+k,JSON.stringify(v))},
+  obj(k){try{return JSON.parse(localStorage.getItem('qhdb_'+k))||{}}catch{return{}}}
+};
+
+// ─── ESTADO GLOBAL ──────────────────────
+let currentPage = 'home';
+let currentFilter = 'todos';
+let currentZone = 'valdivia'; // 'valdivia' | 'costa'
+let adminZoneFilter = 'all';  // 'all' | 'valdivia' | 'costa'
+let currentDetail = null;
+let selectedEmojis = {place:'🏪', event:'🎵'};
+let agendaDate = new Date();
+
+// Cache en memoria de todos los items de Firestore
+let memCache = { places:[], events:[], experiences:[], emprendimientos:[] };
+
+// ─── ZONA ──────────────────────────────
+// Constantes de zonas y categorías costeras
+const COAST_CATS = ['playa','caleta','actividad','producto_mar','gastronomia','alojamiento','camping','lugar','evento','aviso','emprendimiento'];
+const COAST_SUBZONES = {niebla:'Niebla','los-molinos':'Los Molinos',corral:'Corral',chaihuin:'Chaihuín',huiro:'Huiro',pelche:'Pelche',otra:'Otra'};
+
+function getZoneItems(zone){
+  // zone = 'valdivia' | 'costa' | null (todos)
+  const all = getAllItems();
+  if(!zone) return all;
+  return all.filter(item=>{
+    // Compatibilidad hacia atrás: items sin zone se tratan como valdivia
+    const itemZone = item.zone || 'valdivia';
+    return itemZone === zone;
+  });
+}
+
+function setZone(zone){
+  if(zone === currentZone) return;
+  currentZone = zone;
+  // Actualizar UI del switcher
+  const pV = document.getElementById('zone-pill-valdivia');
+  const pC = document.getElementById('zone-pill-costa');
+  if(pV && pC){
+    if(zone === 'valdivia'){
+      pV.className = 'zone-pill active';
+      pV.style.background = 'var(--brand)'; pV.style.color = '#fff';
+      pC.className = 'zone-pill inactive';
+      pC.style.background = ''; pC.style.color = '';
+    } else {
+      pC.className = 'zone-pill active coast';
+      pC.style.background = 'var(--coast)'; pC.style.color = '#fff';
+      pV.className = 'zone-pill inactive';
+      pV.style.background = ''; pV.style.color = '';
+    }
+  }
+  // Cambiar estilo visual del body
+  document.body.classList.toggle('zone-costa', zone === 'costa');
+  // Actualizar meta tags dinámicamente
+  updateMetaTags(zone);
+  // Navegar al home de la zona correcta
+  navigateToZoneHome(zone);
+}
+
+function toggleZoneSwitcher(){
+  setZone(currentZone === 'valdivia' ? 'costa' : 'valdivia');
+}
+
+function navigateToZoneHome(zone){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(zone === 'costa'){
+    document.getElementById('page-home-costa').classList.add('active');
+    currentPage = 'home-costa';
+    renderHomeCoasta();
+  } else {
+    document.getElementById('page-home').classList.add('active');
+    currentPage = 'home';
+    renderHome();
+  }
+  document.getElementById('nav-home')?.classList.add('active');
+}
+
+function updateMetaTags(zone){
+  if(zone === 'costa'){
+    document.title = '¿Qué hay de bueno? — Costa Valdiviana';
+    document.querySelector('meta[name="description"]')?.setAttribute('content','Descubre qué hacer, dónde ir, qué comer y qué está pasando en la Costa Valdiviana.');
+  } else {
+    document.title = '¿Qué hay de bueno?';
+    document.querySelector('meta[name="description"]')?.setAttribute('content','Descubre qué está pasando cerca de ti ahora mismo.');
+  }
+}
+
+// Form zone selector
+function setFormZone(prefix, zone){
+  document.getElementById(`${prefix}-zone`).value = zone;
+  const vEl = document.getElementById(`${prefix}-zone-valdivia`);
+  const cEl = document.getElementById(`${prefix}-zone-costa`);
+  const subwrap = document.getElementById(`${prefix}-subzone-wrap`);
+  if(zone === 'valdivia'){
+    if(vEl){ vEl.style.background='var(--brand)';vEl.style.color='#fff';vEl.style.borderColor=''; }
+    if(cEl){ cEl.style.background='var(--bg3)';cEl.style.color='var(--text3)'; }
+    if(subwrap) subwrap.classList.remove('visible');
+  } else {
+    if(cEl){ cEl.style.background='var(--coast)';cEl.style.color='#fff'; }
+    if(vEl){ vEl.style.background='var(--bg3)';vEl.style.color='var(--text3)'; }
+    if(subwrap) subwrap.classList.add('visible');
+    // Si estamos en zona costa, pre-llenar ciudad
+    const cityEl = document.getElementById(`${prefix}-city`);
+    if(cityEl && !cityEl.value) cityEl.value = 'Costa Valdiviana';
+  }
+}
+
+// Admin zone filter
+function setAdminZone(zone){
+  adminZoneFilter = zone;
+  ['all','valdivia','costa'].forEach(z=>{
+    const el = document.getElementById(`admin-zone-${z}`);
+    if(!el) return;
+    const isActive = z === zone;
+    el.style.background = isActive ? (z==='costa'?'var(--coast)':z==='valdivia'?'var(--brand)':'var(--brand)') : 'var(--bg3)';
+    el.style.color = isActive ? '#fff' : 'var(--text3)';
+    el.style.borderColor = isActive ? '' : 'var(--border)';
+  });
+  renderAdminFeed(adminCurrentTab);
+}
+
+// ─── AUTH FUNCTIONS ────────────────────
+async function loginWithGoogle(){
+  try{
+    toast('⏳ Conectando con Google...');
+    const result = await signInWithPopup(auth, googleProvider);
+    currentUser = result.user;
+    toast(`✅ Bienvenido, ${currentUser.displayName.split(' ')[0]}!`);
+  }catch(err){
+    console.error(err);
+    if(err.code !== 'auth/popup-closed-by-user'){
+      toast('❌ Error al iniciar sesión');
+    }
+  }
+}
+
+function continueAsGuest(){
+  document.getElementById('auth-screen').classList.remove('show');
+}
+
+async function logoutUser(){
+  try{
+    await signOut(auth);
+    currentUser = null;
+    toast('👋 Sesión cerrada');
+  }catch(err){
+    console.error(err);
+  }
+}
+
+function toggleUserMenu(){
+  const menu = document.getElementById('user-menu');
+  menu.classList.toggle('show');
+}
+
+function closeUserMenu(){
+  document.getElementById('user-menu').classList.remove('show');
+}
+
+// Cerrar user menu al tocar fuera
+document.addEventListener('click', e=>{
+  const menu = document.getElementById('user-menu');
+  const btn = document.getElementById('header-user-btn');
+  if(menu.classList.contains('show') && !menu.contains(e.target) && !btn.contains(e.target)){
+    menu.classList.remove('show');
+  }
+});
+
+// ─── REGISTRO Y ROL DE USUARIO ─────────
+async function registerOrLoadUser(user){
+  const userRef = doc(db, 'users', user.uid);
+  const snap = await getDoc(userRef);
+  if(!snap.exists()){
+    // Primera vez — crear documento con rol explorer
+    await setDoc(userRef, {
+      uid: user.uid,
+      email: user.email,
+      name: user.displayName||'',
+      photo: user.photoURL||'',
+      role: 'explorer',
+      plan: 'free',
+      created: Date.now(),
+      lastLogin: Date.now()
+    });
+    currentUserRole = 'explorer';
+  } else {
+    // Ya existe — cargar rol
+    const data = snap.data();
+    currentUserRole = data.role || 'explorer';
+    // Actualizar último login
+    await updateDoc(userRef, { lastLogin: Date.now(), name: user.displayName||'', photo: user.photoURL||'' });
+  }
+  return currentUserRole;
+}
+
+function canPublish(){
+  return ['publisher','business','admin'].includes(currentUserRole);
+}
+
+function isAdmin(){
+  return currentUserRole === 'admin';
+}
+
+function getPlanLimits(){
+  const limits = {
+    explorer:     { maxPosts:0,  images:false, stats:false, featured:0 },
+    publisher:    { maxPosts:2,  images:false, stats:false, featured:0 },
+    business:     { maxPosts:5,  images:true,  stats:true,  featured:1 },
+    admin:        { maxPosts:999,images:true,  stats:true,  featured:99 }
+  };
+  return limits[currentUserRole] || limits.explorer;
+}
+
+function updateAuthUI(user){
+  const authScreen = document.getElementById('auth-screen');
+  const umLoggedIn = document.getElementById('um-logged-in');
+  const umGuest = document.getElementById('um-guest');
+  if(user){
+    const avatarEl = document.getElementById('header-avatar');
+    if(avatarEl){
+      if(user.photoURL){
+        avatarEl.outerHTML = `<img src="${user.photoURL}" class="user-avatar" id="header-avatar" onclick="toggleUserMenu()" referrerpolicy="no-referrer">`;
+      } else {
+        avatarEl.textContent = user.displayName?user.displayName[0].toUpperCase():'👤';
+      }
+    }
+    document.getElementById('um-name').textContent = user.displayName||'Usuario';
+    document.getElementById('um-email').textContent = user.email||'';
+    if(umLoggedIn) umLoggedIn.style.display='block';
+    if(umGuest) umGuest.style.display='none';
+    authScreen.classList.remove('show');
+    const profile = localDB.obj('profile');
+    if(!profile.name) profile.name = user.displayName;
+    localDB.set('profile', profile);
+    updateAdminTab();
+    updateGuestUI();
+  } else {
+    const avatarEl = document.getElementById('header-avatar');
+    if(avatarEl) avatarEl.textContent = '👤';
+    document.getElementById('um-name').textContent = 'Modo invitado';
+    document.getElementById('um-email').textContent = 'Inicia sesión para publicar';
+    if(umLoggedIn) umLoggedIn.style.display='none';
+    if(umGuest) umGuest.style.display='block';
+    updateAdminTab();
+    updateGuestUI();
+  }
+  renderProfile();
+}
+
+function updateAdminTab(){
+  const adminTab = document.getElementById('nav-admin');
+  const adminPage = document.getElementById('page-admin');
+  if(isAdmin()){
+    if(adminTab) adminTab.style.display='flex';
+    if(adminPage) adminPage.style.display='flex';
+  } else {
+    if(adminTab) adminTab.style.display='none';
+  }
+}
+
+function updateGuestUI(){
+  const isLoggedIn = !!currentUser;
+  const fab = document.getElementById('fab');
+  // FAB — visible pero con apariencia bloqueada
+  if(fab){
+    fab.classList.toggle('guest-locked', !isLoggedIn);
+    fab.title = isLoggedIn ? 'Publicar' : 'Inicia sesión para publicar';
+  }
+  // Nav tabs guardados y perfil — apariencia bloqueada
+  ['saved','profile'].forEach(tab=>{
+    const el = document.getElementById('nav-'+tab);
+    if(el) el.classList.toggle('guest-locked', !isLoggedIn);
+  });
+}
+
+function requireAuth(){
+  if(!currentUser){
+    showLoginPrompt();
+    return false;
+  }
+  if(!canPublish()){
+    toast('🔒 Necesitas el plan Publicador o superior');
+    openDrawer('upgrade-plan');
+    return false;
+  }
+  return true;
+}
+
+function showLoginPrompt(){
+  // Mostrar toast + pantalla de login
+  toast('👤 Inicia sesión para continuar');
+  setTimeout(()=>{
+    document.getElementById('auth-screen').classList.add('show');
+  }, 600);
+}
+
+function requireLogin(){
+  // Solo chequea login, sin verificar rol
+  if(!currentUser){
+    showLoginPrompt();
+    return false;
+  }
+  return true;
+}
+
+// ─── LISTENERS EN TIEMPO REAL ───────────
+function initRealtimeListeners(){
+  ['places','events','experiences','emprendimientos'].forEach(col=>{
+    // Usuarios normales solo ven aprobadas. Admin ve todo.
+    const q = isAdmin()
+      ? query(COLS[col], orderBy('created','desc'))
+      : query(COLS[col], where('status','==','approved'), orderBy('created','desc'));
+    onSnapshot(q, snap=>{
+      const savedIds = localDB.get('saved_ids');
+      memCache[col] = snap.docs.map(d=>({
+        ...d.data(), id:d.id,
+        saved: savedIds.includes(d.id)
+      }));
+      if(currentPage==='home') renderHome();
+      else if(currentPage==='home-costa') renderHomeCoasta();
+      else if(currentPage==='explore') renderExplore(currentFilter);
+      else if(currentPage==='agenda') renderAgendaFeed(document.querySelector('.date-btn.active')?.dataset?.date||todayStr());
+      else if(currentPage==='saved') renderSaved();
+      else if(currentPage==='profile') renderProfile();
+    }, err=>{
+      console.error('Firestore error:',err);
+    });
+  });
+
+  // Listener de pendientes para admin
+  if(isAdmin()){
+    ['places','events','experiences','emprendimientos'].forEach(col=>{
+      const q = query(COLS[col], where('status','==','pending'), orderBy('created','desc'));
+      onSnapshot(q, snap=>{
+        const pending = snap.docs.map(d=>({...d.data(), id:d.id, col}));
+        // Actualizar badge de pendientes
+        const total = pending.length;
+        const badge = document.getElementById('admin-pending-badge');
+        if(badge) badge.textContent = total > 0 ? total : '';
+        if(currentPage==='admin') renderAdminPage();
+      });
+    });
+  }
+}
+
+// ─── SEED DATA (solo si Firestore está vacío) ──
+async function seedData(){
+  try {
+    const snap = await getDocs(COLS.places);
+    if(!snap.empty) return; // ya hay datos, no sembrar
+    const now = Date.now();
+    const places = [
+      {type:'place',name:'La Leña Pizzería',cat:'comida',city:'Valdivia',zone:'valdivia',sector:'Centro',address:'Av. Independencia 456',desc:'Pizza artesanal horneada en leña. Ingredientes locales, masas hechas a mano cada día.',hours:'12:00–23:00',price:'$$',phone:'+56 9 8765 4321',web:'@lalenapizzeria',tags:['Acepta mascotas','Con terraza','Para llevar'],emoji:'🍕',status:'approved',created:now-86400000*3},
+      {type:'place',name:'Café Independencia',cat:'cafe',city:'Valdivia',zone:'valdivia',sector:'Centro Histórico',address:'Calle Independencia 123',desc:'Café de especialidad con granos de origen único. El mejor espacio para trabajar o leer con vista al río.',hours:'08:00–20:00',price:'$$',phone:'+56 9 1122 3344',web:'@cafeindependencia',tags:['WiFi gratis','Acepta mascotas'],emoji:'☕',status:'approved',created:now-86400000*5},
+      {type:'place',name:'Bar Origen',cat:'bares',city:'Valdivia',zone:'valdivia',sector:'Barrio Histórico',address:"O'Higgins 890",desc:'Cócteles artesanales con botánicos del sur. Happy hour todos los días de 18:00 a 20:00.',hours:'18:00–02:00',price:'$$',phone:'+56 9 5566 7788',web:'@barorigen',tags:['Música en vivo','Con terraza'],emoji:'🍸',status:'approved',created:now-86400000*2},
+      {type:'place',name:'Museo Regional de Los Ríos',cat:'arte',city:'Valdivia',zone:'valdivia',sector:'Centro',address:'Los Lauros 47',desc:'Historia y cultura de la región de Los Ríos. Exposiciones permanentes y temporales.',hours:'10:00–18:00',price:'gratis',phone:'+56 63 212 872',web:'museoregionallosrios.cl',tags:['Apto niños','Acceso silla de ruedas'],emoji:'🏛️',status:'approved',created:now-86400000*10},
+      // 🌊 Demo Costa
+      {type:'place',name:'Playa Los Molinos',cat:'playa',city:'Los Molinos',zone:'costa',subzone:'los-molinos',sector:'Los Molinos',desc:'Playa tranquila de arena oscura rodeada de vegetación nativa. Ideal para descansar y desconectarse. Acceso por camino costero.',price:'gratis',tags:['Aire libre','Acceso gratuito','Pet friendly'],emoji:'🌊',status:'approved',created:now-86400000*1},
+      {type:'place',name:'Caleta Niebla',cat:'caleta',city:'Niebla',zone:'costa',subzone:'niebla',sector:'Puerto',address:'Borde costero Niebla',desc:'Caleta de pescadores artesanales con vistas al mar. Venta directa de mariscos frescos y congrio. El ambiente más auténtico de la costa.',price:'$',tags:['Mariscos frescos','Vista al mar'],emoji:'⚓',status:'approved',created:now-86400000*2},
+      {type:'place',name:'Fuerte Corral',cat:'lugar',city:'Corral',zone:'costa',subzone:'corral',sector:'Puerto Corral',address:'Puerto Corral s/n',desc:'Fortaleza colonial del siglo XVII con vista panorámica al Océano Pacífico. Patrimonio histórico de la región.',price:'gratis',tags:['Patrimonio','Vista panorámica','Historia'],emoji:'🏰',status:'approved',created:now-86400000*4}
+    ];
+    const events = [
+      {type:'event',name:'Jazz en Café Torrente',evType:'musica',city:'Valdivia',zone:'valdivia',venue:'Café Torrente',address:'Yungay 735',desc:'Cuarteto de jazz local con música original. Entrada libre, consumas mínimas.',date:todayStr(),time:'21:00',endTime:'23:30',price:'gratis',priceVal:'',capacity:60,contact:'@cafetorrente',tags:['Apto todo público','Con barra'],emoji:'🎵',status:'approved',created:now-3600000},
+      {type:'event',name:'Feria Artesanal del Río',evType:'feria',city:'Valdivia',zone:'valdivia',venue:'Paseo Libertad',address:'Paseo Libertad s/n',desc:'Más de 40 emprendedores y artesanos locales. Cerámica, tejidos, alimentos artesanales.',date:todayStr(),time:'10:00',endTime:'19:00',price:'gratis',priceVal:'',capacity:'',contact:'@feriavaldivia',tags:['Al aire libre','Pet friendly'],emoji:'🏪',status:'approved',created:now-7200000},
+      // 🌊 Demo Costa
+      {type:'event',name:'Feria Costumbrista de Niebla',evType:'feria',city:'Niebla',zone:'costa',subzone:'niebla',venue:'Plaza de Niebla',desc:'Artesanos, gastronomía local, música en vivo y productos del mar. Entrada libre para toda la familia.',date:tomorrowStr(),time:'11:00',endTime:'18:00',price:'gratis',priceVal:'',tags:['Gastronomía','Artesanía','Familia'],emoji:'🎪',status:'approved',created:now-5400000}
+    ];
+    const experiences = [
+      {type:'experience',name:'Kayak al amanecer — Río Calle-Calle',expType:'aventura',city:'Valdivia',zone:'valdivia',desc:'Recorrido en kayak de 2 horas al amanecer. Incluye equipamiento completo y guía experto.',duration:'2 horas',price:'$18.000',min:2,max:8,avail:'finde',contact:'@kayakvaldivia',includes:['Equipamiento','Guía experto','Fotos'],emoji:'🚣',status:'approved',created:now-172800000},
+      // 🌊 Demo Costa
+      {type:'experience',name:'Tour en lancha — Corral y Mancera',expType:'aventura',city:'Niebla',zone:'costa',subzone:'niebla',desc:'Recorrido en lancha desde Niebla hasta Corral e Isla Mancera. Visita los fuertes coloniales y disfruta del paisaje costero.',duration:'3 horas',price:'$15.000',min:2,max:12,avail:'finde',contact:'+56 9 1234 5678',includes:['Transporte','Guía','Entrada fuertes'],emoji:'⛵',status:'approved',created:now-259200000}
+    ];
+    for(const p of places) await addDoc(COLS.places, p);
+    for(const e of events) await addDoc(COLS.events, e);
+    for(const x of experiences) await addDoc(COLS.experiences, x);
+    console.log('Datos de ejemplo cargados en Firestore');
+  } catch(err){
+    console.warn('seedData error:',err);
+  }
+}
+
+function todayStr(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function tomorrowStr(){
+  const d=new Date();d.setDate(d.getDate()+1);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+// ─── NAVIGATION ────────────────────────
+function goTo(page){
+  // Páginas que requieren login
+  const loginRequired = ['saved','profile'];
+  if(loginRequired.includes(page) && !currentUser){
+    showLoginPrompt();
+    return;
+  }
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page)?.classList.add('active');
+  currentPage = page;
+  renderPage(page);
+}
+
+function goToExplore(){goTo('explore')}
+
+function renderPage(page){
+  if(page==='home') renderHome();
+  else if(page==='home-costa') renderHomeCoasta();
+  else if(page==='explore') renderExplore('todos');
+  else if(page==='agenda') renderAgenda();
+  else if(page==='saved') renderSaved();
+  else if(page==='profile') renderProfile();
+  else if(page==='admin' && isAdmin()) renderAdminPage();
+}
+
+// ─── CONTEXT BAR ───────────────────────
+function updateContext(){
+  const now = new Date();
+  const h = now.getHours(), m = now.getMinutes();
+  document.getElementById('ctx-time').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+  const profile = localDB.obj('profile');
+  const city = profile.city || 'Tu ciudad';
+  document.getElementById('ctx-city').textContent = city;
+  document.getElementById('settings-city-val').textContent = city;
+  const weathers = ['☀️ 18°C','🌤️ 15°C','☁️ 14°C','🌧️ 11°C','🌦️ 13°C'];
+  const wi = Math.floor(Date.now()/3600000) % weathers.length;
+  document.getElementById('ctx-weather').textContent = weathers[wi];
+}
+
+// ─── HOME ──────────────────────────────
+function renderHome(){
+  updateContext();
+  renderLiveBanner();
+  // Solo muestra items de Valdivia (o sin zone)
+  const all = getZoneItems('valdivia');
+  if(!all.length){
+    document.getElementById('home-feed').innerHTML = `<div class="empty"><div class="empty-icon">🌆</div><div class="empty-title">La ciudad te espera</div><div class="empty-sub">Sé el primero en agregar un lugar, evento o experiencia.</div><div class="empty-btn" onclick="openDrawer('add-menu')">+ Agregar ahora</div></div>`;
+    return;
+  }
+  document.getElementById('home-feed').innerHTML = all.slice(0,6).map(renderCard).join('');
+}
+
+// ─── HOME COSTA ─────────────────────────
+function renderHomeCoasta(){
+  const coastItems = getZoneItems('costa');
+  // Recientes (eventos y publicaciones nuevas)
+  const recent = coastItems.filter(i=>i.type==='event'||i.created>Date.now()-7*86400000).slice(0,4);
+  // Lugares costeros
+  const places = coastItems.filter(i=>i.type==='place'||i.type==='experience').slice(0,6);
+
+  const recentEl = document.getElementById('coast-feed-recent');
+  const placesEl = document.getElementById('coast-feed-places');
+
+  if(recentEl){
+    if(!recent.length){
+      recentEl.innerHTML = `<div class="empty" style="padding:24px 16px"><div class="empty-icon">🌊</div><div class="empty-title">Sé el primero en publicar en la costa</div><div class="empty-sub">Comparte lo que está pasando en la Costa Valdiviana</div><div class="empty-btn" onclick="openDrawer('add-menu')">+ Publicar en Costa</div></div>`;
+    } else {
+      recentEl.innerHTML = recent.map(renderCard).join('');
+    }
+  }
+  if(placesEl){
+    if(!places.length){
+      placesEl.innerHTML = `<div style="padding:0 16px 16px;font-size:13px;color:var(--text3)">Aún no hay lugares registrados. ¡Agrega el primero!</div>`;
+    } else {
+      placesEl.innerHTML = places.map(renderCard).join('');
+    }
+  }
+}
+
+// Filtro rápido desde los accesos costeros
+function coastFilter(cat){
+  // Navegar a explorar con filtro de zona costa + categoría
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-explore').classList.add('active');
+  document.getElementById('nav-explore')?.classList.add('active');
+  currentPage = 'explore';
+  renderExploreCoast(cat);
+}
+
+function renderLiveBanner(){
+  const evs = memCache.events;
+  const today = todayStr();
+  const liveEvs = evs.filter(e=>e.date===today);
+  if(liveEvs.length){
+    const ev = liveEvs[0];
+    document.getElementById('live-title').textContent = ev.name;
+    document.getElementById('live-sub').textContent = `${ev.venue||ev.city} · ${ev.price==='gratis'?'Entrada libre':'$'+ev.priceVal}`;
+    document.getElementById('live-time').textContent = `Hoy ${ev.time}${ev.endTime?' – '+ev.endTime:''}`;
+    document.getElementById('live-banner').style.display='block';
+  } else {
+    document.getElementById('live-banner').style.display='none';
+  }
+}
+
+function openFirstEvent(){
+  const evs = memCache.events;
+  if(evs.length) openDetail(evs[0]);
+}
+
+// ─── CARD RENDERER ─────────────────────
+function getCatThumb(item){
+  const map={
+    comida:'food',cafe:'food',bares:'bar',musica:'music',arte:'art',deporte:'sport',
+    familia:'family',emprendimiento:'food',aventura:'sport',naturaleza:'sport',
+    // Categorías costeras
+    playa:'sport',caleta:'bar',actividad:'sport',producto_mar:'food',
+    gastronomia:'food',alojamiento:'art',camping:'sport',lugar:'default',
+    evento:'music',aviso:'default'
+  };
+  return map[item.cat||item.evType||item.expType||item.coastCat]||'default';
+}
+
+function renderCard(item){
+  const thumb = getCatThumb(item);
+  const saved = item.saved;
+  const dist = ['200m','350m','500m','800m','1.2km','1.5km'][Math.floor(Math.random()*6)];
+  let badges = '';
+  if(item.price==='gratis'||item.priceVal==='0') badges+=`<span class="badge badge-free">🎁 Gratis</span>`;
+  if(item.type==='event') badges+=`<span class="badge badge-event">📅 Evento</span>`;
+  if(item.type==='experience') badges+=`<span class="badge badge-new">🎒 Experiencia</span>`;
+  if(item.type==='place'&&isOpen(item)) badges+=`<span class="badge badge-open">Abierto</span>`;
+  if(item.type==='emprendimiento') badges+=`<span class="badge badge-new">🛍️ Emprendedor</span>`;
+  // Badge de zona Costa
+  if(item.zone==='costa') badges+=`<span class="badge" style="background:var(--coast-soft);color:var(--coast-mid)">🌊 Costa</span>`;
+  if(item.subzone && COAST_SUBZONES[item.subzone]) badges+=`<span class="badge" style="background:var(--bg4);color:var(--text3)">${COAST_SUBZONES[item.subzone]}</span>`;
+  const subtitle = item.type==='event'
+    ? `${item.date===todayStr()?'Hoy':'📅 '+item.date} ${item.time||''} · ${item.venue||item.city}`
+    : item.type==='experience'?`${item.duration||''} · ${item.city} · ${item.price||''}`
+    : `${item.cat||''} · ${item.city}${item.sector?' · '+item.sector:''}`;
+
+  if(item.imageUrl){
+    // Tarjeta con imagen estilo Instagram
+    return `<div class="card card-with-image" onclick="openDetail(getAllById('${item.id}'))">
+      <img class="card-image" src="${item.imageUrl}" alt="${item.name}" loading="lazy">
+      <div class="card-content">
+        <div style="display:flex;align-items:flex-start;gap:10px">
+          <div style="flex:1;min-width:0">
+            <div class="card-name">${item.name}</div>
+            <div class="card-meta">${subtitle}</div>
+            <div class="card-tags" style="margin-top:6px">${badges}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0">
+            <div class="card-dist">${dist}</div>
+            <div onclick="event.stopPropagation();toggleSave('${item.id}')" style="font-size:18px;cursor:pointer;line-height:1">${saved?'❤️':'🤍'}</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Tarjeta sin imagen — emoji grande
+  return `<div class="card" onclick="openDetail(getAllById('${item.id}'))">
+    <div class="card-thumb ${thumb}">${item.emoji||'📍'}</div>
+    <div class="card-body">
+      <div class="card-name">${item.name}</div>
+      <div class="card-meta">${subtitle}</div>
+      <div class="card-tags">${badges}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+      <div class="card-dist">${dist}</div>
+      <div onclick="event.stopPropagation();toggleSave('${item.id}')" style="font-size:18px;cursor:pointer;line-height:1">${saved?'❤️':'🤍'}</div>
+    </div>
+  </div>`;
+}
+
+function isOpen(item){
+  if(!item.hours) return true;
+  const [o,c] = item.hours.split('–');
+  if(!o||!c) return true;
+  const now = new Date();
+  const cur = now.getHours()*60+now.getMinutes();
+  const [oh,om] = o.split(':').map(Number);
+  const [ch,cm] = c.split(':').map(Number);
+  return cur>=oh*60+om && cur<=ch*60+cm;
+}
+
+// ─── ALL ITEMS HELPERS ─────────────────
+function getAllItems(){
+  return [
+    ...memCache.places,
+    ...memCache.events,
+    ...memCache.experiences,
+    ...memCache.emprendimientos
+  ].sort((a,b)=>(b.created||0)-(a.created||0));
+}
+
+function getAllById(id){
+  return getAllItems().find(i=>i.id===id);
+}
+
+// ─── EXPLORE ───────────────────────────
+function renderExplore(filter){
+  currentFilter = filter;
+  // Filtrar por zona activa
+  let all = getZoneItems(currentZone === 'costa' ? 'costa' : 'valdivia');
+  if(filter!=='todos'){
+    all = all.filter(i=>{
+      const c = (i.cat||i.evType||i.expType||i.coastCat||'').toLowerCase();
+      if(filter==='gratis') return i.price==='gratis'||i.priceVal==='0';
+      if(filter==='emprendimiento') return i.type==='emprendimiento';
+      // Categorías costeras
+      if(COAST_CATS.includes(filter)) return c===filter;
+      return c===filter || (filter==='bares'&&c==='bar') || (filter==='musica'&&(c==='musica'||c==='bar')) || (filter==='arte'&&(c==='arte'||c==='teatro'||c==='cultural'));
+    });
+  }
+  // Actualizar chips según zona
+  updateExploreChips();
+  const feed = document.getElementById('explore-feed');
+  if(!all.length){
+    feed.innerHTML=`<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Nada aquí todavía</div><div class="empty-sub">¡Sé el primero en agregar algo en esta categoría!</div><div class="empty-btn" onclick="openDrawer('add-menu')">+ Agregar</div></div>`;
+  } else {
+    feed.innerHTML = all.map(renderCard).join('');
+  }
+}
+
+function renderExploreCoast(cat){
+  currentFilter = cat || 'todos';
+  updateExploreChips();
+  renderExplore(currentFilter);
+}
+
+function updateExploreChips(){
+  const chips = document.getElementById('explore-chips');
+  if(!chips) return;
+  if(currentZone === 'costa'){
+    chips.innerHTML = `
+      <div class="chip active" onclick="exploreFilter(this,'todos')">🌊 Todo</div>
+      <div class="chip" onclick="exploreFilter(this,'playa')">🌊 Playas</div>
+      <div class="chip" onclick="exploreFilter(this,'caleta')">⚓ Caletas</div>
+      <div class="chip" onclick="exploreFilter(this,'actividad')">🛶 Actividades</div>
+      <div class="chip" onclick="exploreFilter(this,'producto_mar')">🐟 Productos</div>
+      <div class="chip" onclick="exploreFilter(this,'gastronomia')">🍽️ Comer</div>
+      <div class="chip" onclick="exploreFilter(this,'alojamiento')">🏕️ Alojar</div>
+      <div class="chip" onclick="exploreFilter(this,'evento')">🎪 Eventos</div>
+      <div class="chip" onclick="exploreFilter(this,'emprendimiento')">🛍️ Emprendedores</div>
+      <div class="chip" onclick="exploreFilter(this,'gratis')">🎁 Gratis</div>
+    `;
+  } else {
+    chips.innerHTML = `
+      <div class="chip active" onclick="exploreFilter(this,'todos')">🌎 Todos</div>
+      <div class="chip" onclick="exploreFilter(this,'comida')">🍜 Comida</div>
+      <div class="chip" onclick="exploreFilter(this,'bares')">🍸 Bares</div>
+      <div class="chip" onclick="exploreFilter(this,'musica')">🎵 Música</div>
+      <div class="chip" onclick="exploreFilter(this,'deporte')">🏃 Deporte</div>
+      <div class="chip" onclick="exploreFilter(this,'arte')">🎨 Arte</div>
+      <div class="chip" onclick="exploreFilter(this,'familia')">👨‍👩‍👧 Familia</div>
+      <div class="chip" onclick="exploreFilter(this,'emprendimiento')">🏪 Emprendedores</div>
+      <div class="chip" onclick="exploreFilter(this,'gratis')">🎁 Gratis</div>
+    `;
+  }
+}
+
+function exploreFilter(el, filter){
+  document.querySelectorAll('#explore-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderExplore(filter);
+}
+
+// ─── AGENDA ────────────────────────────
+function renderAgenda(){
+  renderDateStrip();
+  renderAgendaFeed(todayStr());
+}
+
+function renderDateStrip(){
+  const strip = document.getElementById('date-strip');
+  const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  let html = '';
+  for(let i=0;i<14;i++){
+    const d = new Date(); d.setDate(d.getDate()+i);
+    const ds = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const isToday = i===0;
+    html += `<div class="date-btn${isToday?' today active':''}" data-date="${ds}" onclick="selectDate(this,'${ds}')">
+      <span class="dday">${isToday?'Hoy':days[d.getDay()]}</span>
+      <span class="dnum">${d.getDate()}</span>
+      <span class="dday">${months[d.getMonth()]}</span>
+    </div>`;
+  }
+  strip.innerHTML = html;
+}
+
+function selectDate(el, dateStr){
+  document.querySelectorAll('.date-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderAgendaFeed(dateStr);
+}
+
+function renderAgendaFeed(dateStr){
+  const evs = memCache.events.filter(e=>e.date===dateStr);
+  const feed = document.getElementById('agenda-feed');
+  if(!evs.length){
+    feed.innerHTML=`<div class="empty"><div class="empty-icon">📅</div><div class="empty-title">Sin eventos este día</div><div class="empty-sub">¿Tienes algo que compartir? Publícalo ahora.</div><div class="empty-btn" onclick="openDrawer('add-event')">+ Publicar evento</div></div>`;
+  } else {
+    feed.innerHTML = evs.map(renderCard).join('');
+  }
+}
+
+// ─── SAVED ─────────────────────────────
+function renderSaved(){
+  const all = getAllItems().filter(i=>i.saved);
+  const feed = document.getElementById('saved-feed');
+  if(!all.length){
+    feed.innerHTML=`<div class="empty"><div class="empty-icon">❤️</div><div class="empty-title">Nada guardado aún</div><div class="empty-sub">Toca el corazón en cualquier lugar o evento para guardarlo aquí.</div></div>`;
+  } else {
+    feed.innerHTML = all.map(renderCard).join('');
+  }
+}
+
+function toggleSave(id){
+  if(!requireLogin()) return;
+  const savedIds = localDB.get('saved_ids');
+  const isSaved = savedIds.includes(id);
+  const newIds = isSaved ? savedIds.filter(s=>s!==id) : [...savedIds, id];
+  localDB.set('saved_ids', newIds);
+  ['places','events','experiences','emprendimientos'].forEach(col=>{
+    memCache[col] = memCache[col].map(i=>i.id===id?{...i,saved:!isSaved}:i);
+  });
+  toast(isSaved?'💔 Eliminado de guardados':'❤️ Guardado');
+  renderPage(currentPage);
+}
+
+// ─── PROFILE ───────────────────────────
+function renderProfile(){
+  const profile = localDB.obj('profile');
+  const name = currentUser?.displayName || profile.name || 'Mi perfil';
+  const city = profile.city || '';
+  document.getElementById('profile-name').textContent = name;
+  document.getElementById('profile-since').textContent = city ? `📍 ${city}` : (currentUser ? currentUser.email : 'Explora la ciudad');
+  const avatarEl = document.getElementById('profile-avatar-el');
+  if(avatarEl){
+    if(currentUser?.photoURL){
+      avatarEl.innerHTML = `<img src="${currentUser.photoURL}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--brand)" referrerpolicy="no-referrer">`;
+    } else {
+      avatarEl.textContent = name[0]?.toUpperCase() || '😊';
+    }
+  }
+  const myPlaces = currentUser ? memCache.places.filter(i=>i.userId===currentUser.uid).length : memCache.places.length;
+  const myEvents = currentUser ? memCache.events.filter(i=>i.userId===currentUser.uid).length : memCache.events.length;
+  document.getElementById('stat-places').textContent = myPlaces;
+  document.getElementById('stat-events').textContent = myEvents;
+  document.getElementById('stat-saved').textContent = getAllItems().filter(i=>i.saved).length;
+  document.getElementById('settings-city-val').textContent = city || 'No configurada';
+  // Renderizar mis publicaciones
+  renderMyPosts();
+}
+
+// ─── DETAIL VIEW ───────────────────────
+function openDetail(item){
+  if(!item) return;
+  currentDetail = item;
+
+  // Hero — imagen o emoji
+  const hero = document.getElementById('detail-hero');
+  const thumb = getCatThumb(item);
+  if(item.imageUrl){
+    hero.style.height = 'auto';
+    hero.style.padding = '0';
+    document.getElementById('detail-emoji').style.display = 'none';
+    // Insertar imagen si no existe ya
+    let heroImg = hero.querySelector('.detail-hero-img');
+    if(!heroImg){
+      heroImg = document.createElement('img');
+      heroImg.className = 'detail-hero-img';
+      heroImg.style.cssText = 'width:100%;aspect-ratio:1/1;object-fit:cover;display:block';
+      hero.insertBefore(heroImg, hero.firstChild);
+    }
+    heroImg.src = item.imageUrl;
+    heroImg.alt = item.name;
+  } else {
+    hero.style.height = '220px';
+    hero.style.padding = '';
+    document.getElementById('detail-emoji').style.display = '';
+    document.getElementById('detail-emoji').textContent = item.emoji||'📍';
+    // Fondo de color según categoría
+    const colors = {food:'rgba(255,68,34,0.12)',bar:'rgba(59,130,246,0.12)',music:'rgba(124,58,237,0.12)',sport:'rgba(16,185,129,0.12)',art:'rgba(245,158,11,0.12)',family:'rgba(236,72,153,0.12)'};
+    hero.style.background = colors[thumb] || 'var(--bg3)';
+    const heroImg = hero.querySelector('.detail-hero-img');
+    if(heroImg) heroImg.remove();
+  }
+
+  document.getElementById('detail-name').textContent = item.name;
+
+  let tagline = '';
+  if(item.type==='place') tagline = `${item.cat||''} · ${item.city}${item.sector?' · '+item.sector:''}`;
+  if(item.type==='event') tagline = `${item.date===todayStr()?'Hoy':'📅 '+item.date} ${item.time||''} · ${item.venue||item.city}`;
+  if(item.type==='experience') tagline = `${item.expType||''} · ${item.city} · ${item.duration||''}`;
+  if(item.type==='emprendimiento') tagline = `${item.cat||''} · ${item.city}`;
+  document.getElementById('detail-tagline').textContent = tagline;
+
+  const badges = [];
+  if(item.price==='gratis'||item.priceVal==='0') badges.push(`<span class="badge badge-free">🎁 Gratis</span>`);
+  if(item.type==='event') badges.push(`<span class="badge badge-event">📅 Evento</span>`);
+  if(item.type==='experience') badges.push(`<span class="badge badge-new">🎒 Experiencia</span>`);
+  if(item.type==='place'&&isOpen(item)) badges.push(`<span class="badge badge-open">Abierto ahora</span>`);
+  if(item.tags) item.tags.forEach(t=>badges.push(`<span class="badge" style="background:var(--bg4);color:var(--text3)">${t}</span>`));
+  document.getElementById('detail-tags').innerHTML = badges.join('');
+
+  const infoCards = [];
+  if(item.hours) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Horario</div><div class="detail-info-value">${item.hours}</div></div>`);
+  if(item.price) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Precio</div><div class="detail-info-value">${item.price==='gratis'?'Gratis':item.price+' '+(item.priceVal||'')}</div></div>`);
+  if(item.address) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Dirección</div><div class="detail-info-value">${item.address}</div></div>`);
+  if(item.phone) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Contacto</div><div class="detail-info-value">${item.phone}</div></div>`);
+  if(item.capacity) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Capacidad</div><div class="detail-info-value">${item.capacity} personas</div></div>`);
+  if(item.duration) infoCards.push(`<div class="detail-info-card"><div class="detail-info-label">Duración</div><div class="detail-info-value">${item.duration}</div></div>`);
+  document.getElementById('detail-info-grid').innerHTML = infoCards.join('');
+
+  document.getElementById('detail-desc').textContent = item.desc||'Sin descripción disponible.';
+
+  const saved = item.saved;
+  const isOwner = currentUser && (item.userId === currentUser.uid || isAdmin());
+  document.getElementById('detail-actions').innerHTML = `
+    <div class="detail-action-btn secondary" onclick="toggleSave('${item.id}')">${saved?'❤️ Guardado':'🤍 Guardar'}</div>
+    ${item.phone?`<div class="detail-action-btn primary" onclick="window.open('https://wa.me/${item.phone.replace(/\D/g,'')}','_blank')">💬 Contactar</div>`:''}
+    ${item.web&&item.web.startsWith('http')?`<div class="detail-action-btn secondary" onclick="window.open('${item.web}','_blank')">🔗 Ver web</div>`:''}
+    ${isOwner?`<div class="detail-action-btn secondary" onclick="closeDetail();openEdit('${item.id}','${item.col||item.type+'s'}')">✏️ Editar</div>`:''}
+  `;
+
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeDetail(){
+  document.getElementById('detail-overlay').classList.remove('open');
+  currentDetail = null;
+}
+
+function shareItem(){
+  if(!currentDetail) return;
+  if(navigator.share){
+    navigator.share({title:currentDetail.name, text:`¿Qué hay de bueno? — ${currentDetail.name}`, url:window.location.href});
+  } else {
+    navigator.clipboard.writeText(window.location.href).then(()=>toast('🔗 Enlace copiado'));
+  }
+}
+
+// ─── SEARCH ────────────────────────────
+function openSearch(){
+  document.getElementById('search-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('search-field').focus(),100);
+}
+function closeSearch(){
+  document.getElementById('search-overlay').classList.remove('open');
+  document.getElementById('search-field').value='';
+  document.getElementById('search-live-results').innerHTML='';
+}
+function applySearch(q){
+  document.getElementById('search-field').value=q;
+  doSearch(q);
+}
+function doSearch(q){
+  const res = document.getElementById('search-live-results');
+  if(!q.trim()){res.innerHTML='';return;}
+  const all = getAllItems();
+  const ql = q.toLowerCase();
+  const filtered = all.filter(i=>
+    i.name.toLowerCase().includes(ql)||
+    (i.desc&&i.desc.toLowerCase().includes(ql))||
+    (i.cat&&i.cat.toLowerCase().includes(ql))||
+    (i.city&&i.city.toLowerCase().includes(ql))||
+    (i.evType&&i.evType.toLowerCase().includes(ql))||
+    (i.tags&&i.tags.some(t=>t.toLowerCase().includes(ql)))
+  );
+  if(!filtered.length){
+    res.innerHTML=`<div class="empty" style="padding:40px 20px"><div class="empty-title">Sin resultados para "${q}"</div><div class="empty-sub">Intenta con otra búsqueda</div></div>`;
+  } else {
+    res.innerHTML = `<div style="padding:12px 16px 4px;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px">${filtered.length} resultado${filtered.length!==1?'s':''}</div>`+filtered.map(i=>`
+      <div class="card" onclick="closeSearch();openDetail(getAllById('${i.id}'))">
+        <div class="card-thumb ${getCatThumb(i)}">${i.emoji||'📍'}</div>
+        <div class="card-body">
+          <div class="card-name">${i.name}</div>
+          <div class="card-meta">${i.type==='event'?'Evento · '+i.city:i.cat||i.type} · ${i.city}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ─── DRAWERS ───────────────────────────
+function openDrawer(name){
+  document.getElementById('drawer-'+name).classList.add('open');
+  if(name==='add-place'){
+    document.getElementById('place-emoji-preview').textContent = selectedEmojis.place;
+    renderImageUpload('place-img-upload-wrap','place');
+  }
+  if(name==='add-event'){
+    const d = document.getElementById('ev-date');
+    if(!d.value) d.value = todayStr();
+    document.getElementById('ev-price-val-wrap').style.display='none';
+    document.getElementById('ev-price').onchange = function(){
+      document.getElementById('ev-price-val-wrap').style.display = this.value==='pago'?'block':'none';
+    };
+    document.getElementById('event-emoji-preview').textContent = selectedEmojis.event;
+    renderImageUpload('event-img-upload-wrap','event');
+  }
+  if(name==='add-experience'){
+    renderImageUpload('exp-img-upload-wrap','exp');
+  }
+  if(name==='add-emprendimiento'){
+    renderImageUpload('emp-img-upload-wrap','emp');
+  }
+  if(name==='city-settings'){
+    const p = localDB.obj('profile');
+    const sel = document.getElementById('city-select');
+    if(p.city) sel.value = p.city;
+    sel.onchange = function(){
+      document.getElementById('city-other-wrap').style.display = this.value==='Otra'?'block':'none';
+    };
+  }
+  if(name==='profile-edit'){
+    const p = localDB.obj('profile');
+    document.getElementById('prof-name').value = p.name||'';
+    document.getElementById('prof-city').value = p.city||'';
+  }
+}
+
+function closeDrawer(name){
+  document.getElementById('drawer-'+name).classList.remove('open');
+}
+
+function overlayClick(e, name){
+  if(e.target===document.getElementById('drawer-'+name)) closeDrawer(name);
+}
+
+function openAddMenu(){
+  if(!requireLogin()) return;
+  openDrawer('add-menu');
+}
+
+// ─── TAG TOGGLE ────────────────────────
+function toggleTag(el){el.classList.toggle('sel')}
+function getSelectedTags(containerId){
+  return Array.from(document.querySelectorAll('#'+containerId+' .tag-pick.sel')).map(el=>el.textContent.trim());
+}
+
+// ─── EMOJI PICKER ──────────────────────
+function setEmoji(type, emoji){
+  selectedEmojis[type] = emoji;
+  document.getElementById(type==='place'?'place-emoji-preview':'event-emoji-preview').textContent = emoji;
+}
+
+// ─── SAVE PLACE ────────────────────────
+async function savePlace(){
+  if(!requireAuth()) return;
+  const name = document.getElementById('place-name').value.trim();
+  const cat = document.getElementById('place-cat').value;
+  const city = document.getElementById('place-city').value.trim();
+  if(!name||!cat||!city){toast('⚠️ Completa los campos obligatorios');return;}
+  const place = {
+    type:'place', name, cat, city,
+    zone: document.getElementById('place-zone')?.value || 'valdivia',
+    subzone: document.getElementById('place-subzone')?.value || '',
+    userId: currentUser.uid,
+    userName: currentUser.displayName||'',
+    userPhoto: currentUser.photoURL||'',
+    sector:document.getElementById('place-sector').value.trim(),
+    address:document.getElementById('place-address').value.trim(),
+    desc:document.getElementById('place-desc').value.trim(),
+    hours:document.getElementById('place-open').value&&document.getElementById('place-close').value?document.getElementById('place-open').value+'–'+document.getElementById('place-close').value:'',
+    price:document.getElementById('place-price').value,
+    phone:document.getElementById('place-phone').value.trim(),
+    web:document.getElementById('place-web').value.trim(),
+    tags:getSelectedTags('place-tags'),
+    emoji:selectedEmojis.place,
+    status:'pending',
+    created:Date.now()
+  };
+  try{
+    toast('⏳ Publicando...');
+    // Primero crear el documento para obtener el ID
+    const docRef = await addDoc(COLS.places, place);
+    // Subir imagen si existe
+    if(pendingImages['place']){
+      const imgUrl = await uploadImage('place','places',docRef.id,'place-img-progress','place-img-progress-bar');
+      if(imgUrl) await updateDoc(docRef, {imageUrl: imgUrl});
+    }
+    clearForm(['place-name','place-city','place-sector','place-address','place-desc','place-phone','place-web','place-open','place-close']);
+    document.getElementById('place-cat').selectedIndex=0;
+    document.getElementById('place-price').selectedIndex=0;
+    document.querySelectorAll('#place-tags .tag-pick').forEach(t=>t.classList.remove('sel'));
+    selectedEmojis.place='🏪';
+    delete pendingImages['place'];
+    closeDrawer('add-place');
+    toast('⏳ Lugar enviado — pendiente de aprobación');
+  }catch(err){
+    console.error(err);
+    toast('❌ Error al publicar. Intenta de nuevo.');
+  }
+}
+
+// ─── SAVE EVENT ────────────────────────
+async function saveEvent(){
+  if(!requireAuth()) return;
+  const name = document.getElementById('ev-name').value.trim();
+  const evType = document.getElementById('ev-type').value;
+  const city = document.getElementById('ev-city').value.trim();
+  const date = document.getElementById('ev-date').value;
+  const time = document.getElementById('ev-time').value;
+  if(!name||!evType||!city||!date||!time){toast('⚠️ Completa los campos obligatorios');return;}
+  const ev = {
+    type:'event', name,evType,city,date,time,
+    zone: document.getElementById('ev-zone')?.value || 'valdivia',
+    subzone: document.getElementById('ev-subzone')?.value || '',
+    userId: currentUser.uid,
+    userName: currentUser.displayName||'',
+    userPhoto: currentUser.photoURL||'',
+    endTime:document.getElementById('ev-end-time').value,
+    desc:document.getElementById('ev-desc').value.trim(),
+    price:document.getElementById('ev-price').value,
+    priceVal:document.getElementById('ev-price-val').value.trim(),
+    venue:document.getElementById('ev-venue').value.trim(),
+    address:document.getElementById('ev-address').value.trim(),
+    capacity:document.getElementById('ev-capacity').value.trim(),
+    contact:document.getElementById('ev-contact').value.trim(),
+    tags:getSelectedTags('ev-tags'),
+    emoji:selectedEmojis.event,
+    status:'pending',
+    created:Date.now()
+  };
+  try{
+    toast('⏳ Publicando...');
+    const docRef = await addDoc(COLS.events, ev);
+    if(pendingImages['event']){
+      const imgUrl = await uploadImage('event','events',docRef.id,'event-img-progress','event-img-progress-bar');
+      if(imgUrl) await updateDoc(docRef, {imageUrl: imgUrl});
+    }
+    clearForm(['ev-name','ev-city','ev-address','ev-desc','ev-venue','ev-contact','ev-capacity','ev-price-val']);
+    document.getElementById('ev-type').selectedIndex=0;
+    document.querySelectorAll('#ev-tags .tag-pick').forEach(t=>t.classList.remove('sel'));
+    selectedEmojis.event='🎵';
+    delete pendingImages['event'];
+    closeDrawer('add-event');
+    toast('⏳ Evento enviado — pendiente de aprobación');
+  }catch(err){
+    console.error(err);
+    toast('❌ Error al publicar. Intenta de nuevo.');
+  }
+}
+
+// ─── SAVE EXPERIENCE ───────────────────
+async function saveExperience(){
+  if(!requireAuth()) return;
+  const name = document.getElementById('exp-name').value.trim();
+  const expType = document.getElementById('exp-type').value;
+  const city = document.getElementById('exp-city').value.trim();
+  if(!name||!expType||!city){toast('⚠️ Completa los campos obligatorios');return;}
+  const exp = {
+    type:'experience', name,expType,city,
+    zone: document.getElementById('exp-zone')?.value || 'valdivia',
+    subzone: document.getElementById('exp-subzone')?.value || '',
+    userId: currentUser.uid,
+    userName: currentUser.displayName||'',
+    userPhoto: currentUser.photoURL||'',
+    desc:document.getElementById('exp-desc').value.trim(),
+    duration:document.getElementById('exp-duration').value.trim(),
+    price:document.getElementById('exp-price').value.trim(),
+    min:document.getElementById('exp-min').value,
+    max:document.getElementById('exp-max').value,
+    avail:document.getElementById('exp-avail').value,
+    contact:document.getElementById('exp-contact').value.trim(),
+    includes:getSelectedTags('exp-includes'),
+    emoji:'🎒',
+    status:'pending',
+    created:Date.now()
+  };
+  try{
+    toast('⏳ Publicando...');
+    const docRef = await addDoc(COLS.experiences, exp);
+    if(pendingImages['exp']){
+      const imgUrl = await uploadImage('exp','experiences',docRef.id,'exp-img-progress','exp-img-progress-bar');
+      if(imgUrl) await updateDoc(docRef, {imageUrl: imgUrl});
+    }
+    clearForm(['exp-name','exp-city','exp-desc','exp-duration','exp-price','exp-contact']);
+    document.getElementById('exp-type').selectedIndex=0;
+    document.querySelectorAll('#exp-includes .tag-pick').forEach(t=>t.classList.remove('sel'));
+    delete pendingImages['exp'];
+    closeDrawer('add-experience');
+    toast('⏳ Experiencia enviada — pendiente de aprobación');
+  }catch(err){
+    console.error(err);
+    toast('❌ Error al publicar. Intenta de nuevo.');
+  }
+}
+
+// ─── SAVE EMPRENDIMIENTO ───────────────
+async function saveEmprendimiento(){
+  if(!requireAuth()) return;
+  const name = document.getElementById('emp-name').value.trim();
+  const cat = document.getElementById('emp-cat').value;
+  const city = document.getElementById('emp-city').value.trim();
+  if(!name||!cat||!city){toast('⚠️ Completa los campos obligatorios');return;}
+  const emp = {
+    type:'emprendimiento', name,cat,city,
+    zone: document.getElementById('emp-zone')?.value || 'valdivia',
+    subzone: document.getElementById('emp-subzone')?.value || '',
+    userId: currentUser.uid,
+    userName: currentUser.displayName||'',
+    userPhoto: currentUser.photoURL||'',
+    desc:document.getElementById('emp-desc').value.trim(),
+    products:document.getElementById('emp-products').value.trim(),
+    years:document.getElementById('emp-years').value,
+    channels:getSelectedTags('emp-channels'),
+    ig:document.getElementById('emp-ig').value.trim(),
+    wa:document.getElementById('emp-wa').value.trim(),
+    emoji:'🛍️',
+    status:'pending',
+    created:Date.now()
+  };
+  try{
+    toast('⏳ Registrando...');
+    const docRef = await addDoc(COLS.emprendimientos, emp);
+    if(pendingImages['emp']){
+      const imgUrl = await uploadImage('emp','emprendimientos',docRef.id,'emp-img-progress','emp-img-progress-bar');
+      if(imgUrl) await updateDoc(docRef, {imageUrl: imgUrl});
+    }
+    clearForm(['emp-name','emp-city','emp-desc','emp-products','emp-years','emp-ig','emp-wa']);
+    document.getElementById('emp-cat').selectedIndex=0;
+    document.querySelectorAll('#emp-channels .tag-pick').forEach(t=>t.classList.remove('sel'));
+    delete pendingImages['emp'];
+    closeDrawer('add-emprendimiento');
+    toast('⏳ Emprendimiento enviado — pendiente de aprobación');
+  }catch(err){
+    console.error(err);
+    toast('❌ Error al registrar. Intenta de nuevo.');
+  }
+}
+
+// ─── PROFILE & SETTINGS ────────────────
+function saveProfile(){
+  const name = document.getElementById('prof-name').value.trim();
+  const city = document.getElementById('prof-city').value.trim();
+  const interests = getSelectedTags('prof-interests');
+  const profile = localDB.obj('profile');
+  profile.name = name||profile.name;
+  profile.city = city||profile.city;
+  profile.interests = interests;
+  localDB.set('profile',profile);
+  closeDrawer('profile-edit');
+  toast('✅ Perfil guardado');
+  renderProfile();
+  updateContext();
+}
+
+function saveNotifSettings(){
+  const s = {events:document.getElementById('notif-events').checked,nearby:document.getElementById('notif-nearby').checked,reminders:document.getElementById('notif-reminders').checked,trends:document.getElementById('notif-trends').checked};
+  localDB.set('notifications',s);
+  closeDrawer('notif-settings');
+  toast('✅ Configuración guardada');
+}
+
+function saveCity(){
+  const sel = document.getElementById('city-select').value;
+  const city = sel==='Otra'?document.getElementById('city-other-input').value.trim()||'Mi ciudad':sel;
+  const profile = localDB.obj('profile');
+  profile.city = city;
+  localDB.set('profile',profile);
+  closeDrawer('city-settings');
+  toast(`✅ Ciudad: ${city}`);
+  updateContext();
+  renderProfile();
+}
+
+// ─── SURPRISE ME ───────────────────────
+function surpriseMe(){
+  const all = getAllItems();
+  if(!all.length){toast('🌆 Agrega lugares primero');return;}
+  const pick = all[Math.floor(Math.random()*all.length)];
+  toast(`✨ Sorpresa: ${pick.name}`);
+  setTimeout(()=>openDetail(pick),400);
+}
+
+// ─── CATEGORY FILTER FROM HOME ─────────
+function filterCategory(cat){
+  goTo('explore');
+  setTimeout(()=>{
+    document.querySelectorAll('#explore-chips .chip').forEach(c=>c.classList.remove('active'));
+    const chip = Array.from(document.querySelectorAll('#explore-chips .chip')).find(c=>c.getAttribute('onclick')&&c.getAttribute('onclick').includes(`'${cat}'`));
+    if(chip) chip.classList.add('active');
+    renderExplore(cat);
+  },50);
+}
+
+// ─── HELPERS ───────────────────────────
+function clearForm(ids){ids.forEach(id=>{const el=document.getElementById(id);if(el)el.value=''})}
+
+function toast(msg,dur=2400){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function clearAllData(){
+  if(!confirm('¿Borrar datos locales (guardados, perfil, ciudad)? Los lugares y eventos publicados en la nube no se eliminan.')) return;
+  ['profile','notifications','saved_ids'].forEach(k=>localStorage.removeItem('qhdb_'+k));
+  // Resetear saved en memCache
+  ['places','events','experiences','emprendimientos'].forEach(col=>{
+    memCache[col] = memCache[col].map(i=>({...i,saved:false}));
+  });
+  toast('🗑️ Datos locales borrados');
+  renderPage(currentPage);
+  renderProfile();
+}
+
+// ─── KEYBOARD ──────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(document.getElementById('detail-overlay').classList.contains('open')){closeDetail();return;}
+    if(document.getElementById('search-overlay').classList.contains('open')){closeSearch();return;}
+    ['add-place','add-event','add-experience','add-emprendimiento','profile-edit','notif-settings','city-settings','add-menu'].forEach(n=>{
+      document.getElementById('drawer-'+n).classList.remove('open');
+    });
+  }
+});
+
+// ─── IMAGE UPLOAD ──────────────────────
+// Almacena el blob comprimido listo para subir
+const pendingImages = {};
+
+function canUploadImages(){
+  return ['business','admin'].includes(currentUserRole);
+}
+
+function renderImageUpload(wrapperId, formKey){
+  const wrap = document.getElementById(wrapperId);
+  if(!wrap) return;
+  if(canUploadImages()){
+    wrap.innerHTML = `
+      <div class="img-upload-zone ${pendingImages[formKey]?'has-image':''}" id="img-zone-${formKey}" onclick="document.getElementById('img-input-${formKey}').click()">
+        ${pendingImages[formKey]
+          ? `<img src="${URL.createObjectURL(pendingImages[formKey])}" alt="preview">`
+          : `<div class="img-upload-icon">📷</div>
+             <div class="img-upload-text">Toca para subir una foto</div>
+             <div class="img-upload-hint">JPG, PNG, WebP · Máx 5MB · Se ajusta a 1:1</div>`
+        }
+        <div class="img-upload-overlay">
+          <div style="font-size:28px">🔄</div>
+          <div style="font-size:13px;color:#fff;margin-top:6px">Cambiar foto</div>
+        </div>
+        <input type="file" id="img-input-${formKey}" accept="image/*" onchange="handleImageSelect(event,'${formKey}','${wrapperId}')">
+      </div>
+    `;
+  } else {
+    wrap.innerHTML = `
+      <div class="img-upload-locked">
+        <div class="img-upload-locked-icon">🔒</div>
+        <div class="img-upload-locked-text">Las imágenes están disponibles para planes Comercio Básico y superiores</div>
+        <div class="img-upload-locked-badge" onclick="openDrawer('upgrade-plan')">Ver planes →</div>
+      </div>
+    `;
+  }
+}
+
+async function handleImageSelect(event, formKey, wrapperId){
+  const file = event.target.files[0];
+  if(!file) return;
+  if(file.size > 5 * 1024 * 1024){
+    toast('⚠️ La imagen supera 5MB');
+    return;
+  }
+  toast('⏳ Procesando imagen...');
+  try{
+    const compressed = await compressToSquare(file, 1080);
+    pendingImages[formKey] = compressed;
+    renderImageUpload(wrapperId, formKey);
+    toast('✅ Imagen lista');
+  }catch(err){
+    console.error(err);
+    toast('❌ Error al procesar la imagen');
+  }
+}
+
+function compressToSquare(file, size){
+  return new Promise((resolve, reject)=>{
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = ()=>{
+      URL.revokeObjectURL(url);
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      // Recorte cuadrado centrado (object-fit: cover)
+      const srcSize = Math.min(img.width, img.height);
+      const srcX = (img.width - srcSize) / 2;
+      const srcY = (img.height - srcSize) / 2;
+      ctx.drawImage(img, srcX, srcY, srcSize, srcSize, 0, 0, size, size);
+      canvas.toBlob(blob=>{
+        if(blob) resolve(blob);
+        else reject(new Error('Canvas toBlob failed'));
+      }, 'image/jpeg', 0.85);
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+async function uploadImage(formKey, col, docId, progressId, progressBarId){
+  const blob = pendingImages[formKey];
+  if(!blob) return null;
+  try{
+    // Mostrar barra de progreso
+    const progress = document.getElementById(progressId);
+    const bar = document.getElementById(progressBarId);
+    if(progress) progress.style.display='block';
+    if(bar) bar.style.width='30%';
+    const path = `images/${col}/${currentUser.uid}_${docId}_${Date.now()}.jpg`;
+    const storageRef = ref(storage, path);
+    if(bar) bar.style.width='60%';
+    await uploadBytes(storageRef, blob);
+    if(bar) bar.style.width='90%';
+    const url = await getDownloadURL(storageRef);
+    if(bar) bar.style.width='100%';
+    setTimeout(()=>{ if(progress) progress.style.display='none'; }, 600);
+    delete pendingImages[formKey];
+    return url;
+  }catch(err){
+    console.error('Upload error:', err);
+    return null;
+  }
+}
+
+function clearImageUpload(formKey, wrapperId){
+  delete pendingImages[formKey];
+  renderImageUpload(wrapperId, formKey);
+}
+
+// ─── MIS PUBLICACIONES ─────────────────
+async function renderMyPosts(){
+  const feed = document.getElementById('my-posts-feed');
+  if(!currentUser){
+    feed.innerHTML = `<div class="empty" style="padding:32px 16px"><div class="empty-icon">📝</div><div class="empty-title">Inicia sesión para ver tus publicaciones</div></div>`;
+    return;
+  }
+  // Buscar en todas las colecciones por userId
+  const cols = ['places','events','experiences','emprendimientos'];
+  let myItems = [];
+  for(const col of cols){
+    const q = query(COLS[col], where('userId','==',currentUser.uid), orderBy('created','desc'));
+    try{
+      const snap = await getDocs(q);
+      snap.forEach(d=> myItems.push({...d.data(), id:d.id, col}));
+    }catch(e){
+      // Fallback: buscar en memCache
+      const cached = memCache[col].filter(i=>i.userId===currentUser.uid);
+      myItems = [...myItems, ...cached.map(i=>({...i,col}))];
+    }
+  }
+  myItems.sort((a,b)=>b.created-a.created);
+  if(!myItems.length){
+    feed.innerHTML = `<div class="empty" style="padding:32px 16px"><div class="empty-icon">📝</div><div class="empty-title">Aún no has publicado nada</div><div class="empty-sub">Toca "+ Publicar" para empezar</div></div>`;
+    return;
+  }
+  feed.innerHTML = myItems.map(item=>{
+    const statusMap = {pending:['⏳','status-pending','Pendiente de aprobación'],approved:['✅','status-approved','Aprobado'],rejected:['❌','status-rejected','Rechazado']};
+    const [sIcon,sCls,sLabel] = statusMap[item.status]||['⏳','status-pending','Pendiente'];
+    const thumb = getCatThumb(item);
+    const thumbEl = item.imageUrl
+      ? `<img src="${item.imageUrl}" class="my-post-thumb" style="object-fit:cover">`
+      : `<div class="my-post-thumb ${thumb}">${item.emoji||'📍'}</div>`;
+    const typeLabel = {place:'Lugar',event:'Evento',experience:'Experiencia',emprendimiento:'Emprendimiento'}[item.type]||item.type;
+    return `<div class="my-post-card ${item.status||'pending'}">
+      <div class="my-post-inner">
+        ${thumbEl}
+        <div class="my-post-info">
+          <div class="my-post-name">${item.name}</div>
+          <div class="my-post-meta">${typeLabel} · ${item.city||''}</div>
+          <span class="my-post-status ${sCls}">${sIcon} ${sLabel}</span>
+        </div>
+      </div>
+      ${item.rejectReason?`<div class="my-post-reject-reason">⚠️ ${item.rejectReason}</div>`:''}
+      <div class="my-post-actions">
+        <button class="my-post-edit-btn" onclick="openEdit('${item.id}','${item.col}')">✏️ Editar</button>
+        <button class="my-post-edit-btn" onclick="openDetail(getAllById('${item.id}'))">👁️ Ver</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── EDICIÓN ───────────────────────────
+let editingItem = null;
+
+async function openEdit(id, col){
+  // Buscar el item en Firestore directo para tener los datos frescos
+  try{
+    const snap = await getDoc(doc(db, col, id));
+    if(!snap.exists()){toast('❌ No encontrado');return;}
+    editingItem = {...snap.data(), id, col};
+  }catch(e){
+    editingItem = {...getAllById(id), col};
+  }
+  if(!editingItem){toast('❌ No encontrado');return;}
+  if(currentUser?.uid !== editingItem.userId && !isAdmin()){
+    toast('🔒 No tienes permiso para editar esto');
+    return;
+  }
+  // Llenar formulario
+  const typeLabels = {place:'🏪 Editar lugar',event:'📅 Editar evento',experience:'🎒 Editar experiencia',emprendimiento:'🛍️ Editar emprendimiento'};
+  document.getElementById('edit-drawer-title').textContent = typeLabels[editingItem.type]||'✏️ Editar';
+  document.getElementById('edit-name').value = editingItem.name||'';
+  document.getElementById('edit-desc').value = editingItem.desc||'';
+  // Campos extra según tipo
+  let extra = '';
+  if(editingItem.type==='place'){
+    extra = `
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
+      <div class="form-group"><label class="form-label">Dirección</label><input class="form-input" id="edit-address" value="${editingItem.address||''}"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Apertura</label><input class="form-input" id="edit-open" type="time" value="${editingItem.hours?.split('–')[0]||''}"></div>
+        <div class="form-group"><label class="form-label">Cierre</label><input class="form-input" id="edit-close" type="time" value="${editingItem.hours?.split('–')[1]||''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Teléfono / WhatsApp</label><input class="form-input" id="edit-phone" value="${editingItem.phone||''}"></div>`;
+  } else if(editingItem.type==='event'){
+    extra = `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="edit-date" type="date" value="${editingItem.date||''}"></div>
+        <div class="form-group"><label class="form-label">Hora</label><input class="form-input" id="edit-time" type="time" value="${editingItem.time||''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Lugar</label><input class="form-input" id="edit-venue" value="${editingItem.venue||''}"></div>
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
+      <div class="form-group"><label class="form-label">Contacto / Inscripción</label><input class="form-input" id="edit-contact" value="${editingItem.contact||''}"></div>`;
+  } else if(editingItem.type==='experience'){
+    extra = `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Duración</label><input class="form-input" id="edit-duration" value="${editingItem.duration||''}"></div>
+        <div class="form-group"><label class="form-label">Precio</label><input class="form-input" id="edit-price" value="${editingItem.price||''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
+      <div class="form-group"><label class="form-label">Contacto</label><input class="form-input" id="edit-contact" value="${editingItem.contact||''}"></div>`;
+  } else if(editingItem.type==='emprendimiento'){
+    extra = `
+      <div class="form-group"><label class="form-label">Ciudad</label><input class="form-input" id="edit-city" value="${editingItem.city||''}"></div>
+      <div class="form-group"><label class="form-label">Productos / Servicios</label><textarea class="form-input form-textarea" id="edit-products" style="min-height:60px">${editingItem.products||''}</textarea></div>
+      <div class="form-group"><label class="form-label">Instagram</label><input class="form-input" id="edit-ig" value="${editingItem.ig||''}"></div>
+      <div class="form-group"><label class="form-label">WhatsApp</label><input class="form-input" id="edit-wa" value="${editingItem.wa||''}"></div>`;
+  }
+  document.getElementById('edit-extra-fields').innerHTML = extra;
+  // Imagen actual
+  pendingImages['edit'] = null;
+  const wrap = document.getElementById('edit-img-wrap');
+  if(editingItem.imageUrl){
+    wrap.innerHTML = `
+      <div class="img-upload-zone has-image" onclick="document.getElementById('img-input-edit').click()">
+        <img src="${editingItem.imageUrl}" alt="imagen actual">
+        <div class="img-upload-overlay"><div style="font-size:24px">🔄</div><div style="font-size:12px;color:#fff;margin-top:4px">Cambiar foto</div></div>
+        <input type="file" id="img-input-edit" accept="image/*" onchange="handleImageSelect(event,'edit','edit-img-wrap')">
+      </div>`;
+  } else {
+    renderImageUpload('edit-img-wrap','edit');
+  }
+  openDrawer('edit-post');
+}
+
+async function saveEdit(){
+  if(!editingItem){toast('❌ No hay nada que editar');return;}
+  const name = document.getElementById('edit-name').value.trim();
+  if(!name){toast('⚠️ El nombre es obligatorio');return;}
+  const updates = {
+    name,
+    desc: document.getElementById('edit-desc').value.trim(),
+    updatedAt: Date.now(),
+    // Volver a pendiente si el usuario edita (para que el admin revise de nuevo)
+    status: isAdmin() ? editingItem.status : 'pending'
+  };
+  // Campos extra según tipo
+  const city = document.getElementById('edit-city')?.value.trim();
+  if(city) updates.city = city;
+  if(editingItem.type==='place'){
+    updates.address = document.getElementById('edit-address')?.value.trim()||editingItem.address;
+    const o = document.getElementById('edit-open')?.value;
+    const c = document.getElementById('edit-close')?.value;
+    if(o&&c) updates.hours = `${o}–${c}`;
+    updates.phone = document.getElementById('edit-phone')?.value.trim()||editingItem.phone;
+  } else if(editingItem.type==='event'){
+    updates.date = document.getElementById('edit-date')?.value||editingItem.date;
+    updates.time = document.getElementById('edit-time')?.value||editingItem.time;
+    updates.venue = document.getElementById('edit-venue')?.value.trim()||editingItem.venue;
+    updates.contact = document.getElementById('edit-contact')?.value.trim()||editingItem.contact;
+  } else if(editingItem.type==='experience'){
+    updates.duration = document.getElementById('edit-duration')?.value.trim()||editingItem.duration;
+    updates.price = document.getElementById('edit-price')?.value.trim()||editingItem.price;
+    updates.contact = document.getElementById('edit-contact')?.value.trim()||editingItem.contact;
+  } else if(editingItem.type==='emprendimiento'){
+    updates.products = document.getElementById('edit-products')?.value.trim()||editingItem.products;
+    updates.ig = document.getElementById('edit-ig')?.value.trim()||editingItem.ig;
+    updates.wa = document.getElementById('edit-wa')?.value.trim()||editingItem.wa;
+  }
+  try{
+    toast('⏳ Guardando cambios...');
+    const docRef = doc(db, editingItem.col, editingItem.id);
+    await updateDoc(docRef, updates);
+    // Subir nueva imagen si la hay
+    if(pendingImages['edit']){
+      const imgUrl = await uploadImage('edit', editingItem.col, editingItem.id, 'edit-img-progress','edit-img-progress-bar');
+      if(imgUrl) await updateDoc(docRef, {imageUrl: imgUrl});
+    }
+    closeDrawer('edit-post');
+    toast(isAdmin() ? '✅ Guardado' : '⏳ Cambios enviados — pendiente de aprobación');
+    editingItem = null;
+    renderMyPosts();
+  }catch(err){
+    console.error(err);
+    toast('❌ Error al guardar');
+  }
+}
+
+async function deleteMyPost(){
+  if(!editingItem) return;
+  if(!confirm(`¿Eliminar "${editingItem.name}"? Esta acción no se puede deshacer.`)) return;
+  try{
+    await deleteDoc(doc(db, editingItem.col, editingItem.id));
+    closeDrawer('edit-post');
+    toast('🗑️ Publicación eliminada');
+    editingItem = null;
+    renderMyPosts();
+  }catch(err){
+    console.error(err);
+    toast('❌ Error al eliminar');
+  }
+}
+
+// ─── ADMIN FUNCTIONS ───────────────────
+let adminCurrentTab = 'pending';
+
+async function renderAdminPage(){
+  if(!isAdmin()) return;
+  await renderAdminStats();
+  renderAdminFeed(adminCurrentTab);
+}
+
+async function renderAdminStats(){
+  const cols = ['places','events','experiences','emprendimientos'];
+  let pending=0, approved=0, rejected=0, total=0;
+  for(const col of cols){
+    const snap = await getDocs(COLS[col]);
+    snap.forEach(d=>{
+      const s = d.data().status;
+      total++;
+      if(s==='pending') pending++;
+      else if(s==='approved') approved++;
+      else if(s==='rejected') rejected++;
+    });
+  }
+  const usersSnap = await getDocs(COLS.users);
+  const totalUsers = usersSnap.size;
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="admin-stat"><div class="admin-stat-num">${pending}</div><div class="admin-stat-lbl">⏳ Pendientes</div></div>
+    <div class="admin-stat"><div class="admin-stat-num">${approved}</div><div class="admin-stat-lbl">✅ Aprobadas</div></div>
+    <div class="admin-stat"><div class="admin-stat-num">${totalUsers}</div><div class="admin-stat-lbl">👥 Usuarios</div></div>
+    <div class="admin-stat"><div class="admin-stat-num">${total}</div><div class="admin-stat-lbl">📦 Total</div></div>
+  `;
+}
+
+async function renderAdminFeed(tab){
+  const feed = document.getElementById('admin-feed');
+  feed.innerHTML = `<div class="empty"><div class="empty-icon" style="animation:pulse-live 1s infinite">🔄</div><div class="empty-title">Cargando...</div></div>`;
+
+  if(tab === 'users'){
+    await renderAdminUsers();
+    return;
+  }
+
+  const cols = ['places','events','experiences','emprendimientos'];
+  let items = [];
+  for(const col of cols){
+    const q = query(COLS[col], where('status','==',tab), orderBy('created','desc'));
+    const snap = await getDocs(q);
+    snap.forEach(d=> items.push({...d.data(), id:d.id, col}));
+  }
+  items.sort((a,b)=>b.created-a.created);
+  // Filtro por zona en admin
+  if(adminZoneFilter !== 'all'){
+    items = items.filter(i=>(i.zone||'valdivia') === adminZoneFilter);
+  }
+
+  if(!items.length){
+    feed.innerHTML = `<div class="empty"><div class="empty-icon">${tab==='pending'?'⏳':tab==='approved'?'✅':'❌'}</div><div class="empty-title">Sin publicaciones ${tab==='pending'?'pendientes':tab==='approved'?'aprobadas':'rechazadas'}</div></div>`;
+    return;
+  }
+
+  feed.innerHTML = items.map(item => {
+    const date = new Date(item.created).toLocaleDateString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const roleLabel = item.userRole||'publisher';
+    return `<div class="pending-card ${tab}" id="pcard-${item.id}">
+      <div class="pending-header">
+        <div class="pending-emoji">${item.emoji||'📍'}</div>
+        <div class="pending-info">
+          <div class="pending-name">${item.name}</div>
+          <div class="pending-meta">${item.type} · ${item.city||''} · ${date}</div>
+        </div>
+      </div>
+      ${item.userName?`<div class="pending-user">
+        ${item.userPhoto?`<img src="${item.userPhoto}" class="pending-user-photo" referrerpolicy="no-referrer">`:'<div class="pending-user-photo">👤</div>'}
+        <div class="pending-user-name">${item.userName}</div>
+        <span class="pending-user-role role-${roleLabel}">${roleLabel}</span>
+      </div>`:''}
+      <div class="pending-desc">${item.desc||'Sin descripción'}</div>
+      ${tab==='pending'?`<div class="pending-actions">
+        <button class="btn-approve" onclick="approveItem('${item.id}','${item.col}')">✅ Aprobar</button>
+        <button class="btn-reject" onclick="rejectItem('${item.id}','${item.col}')">❌ Rechazar</button>
+      </div>`:`<div class="pending-actions">
+        ${tab==='rejected'?`<button class="btn-approve" onclick="approveItem('${item.id}','${item.col}')">✅ Aprobar</button>`:''}
+        <button class="btn-delete" onclick="deleteItem('${item.id}','${item.col}')">🗑️ Eliminar</button>
+      </div>`}
+    </div>`;
+  }).join('');
+}
+
+async function renderAdminUsers(){
+  const feed = document.getElementById('admin-feed');
+  const snap = await getDocs(query(COLS.users, orderBy('created','desc')));
+  if(snap.empty){
+    feed.innerHTML = `<div class="empty"><div class="empty-icon">👥</div><div class="empty-title">Sin usuarios registrados</div></div>`;
+    return;
+  }
+  feed.innerHTML = snap.docs.map(d=>{
+    const u = d.data();
+    return `<div class="users-card">
+      <div class="users-card-photo">
+        ${u.photo?`<img src="${u.photo}" style="width:40px;height:40px;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer">`:'👤'}
+      </div>
+      <div class="users-card-info">
+        <div class="users-card-name">${u.name||'Sin nombre'}</div>
+        <div class="users-card-email">${u.email||''}</div>
+      </div>
+      <select class="role-select" onchange="changeUserRole('${d.id}',this.value)">
+        <option value="explorer" ${u.role==='explorer'?'selected':''}>👤 Explorer</option>
+        <option value="publisher" ${u.role==='publisher'?'selected':''}>🙋 Publisher</option>
+        <option value="business" ${u.role==='business'?'selected':''}>🏪 Business</option>
+        <option value="admin" ${u.role==='admin'?'selected':''}>🛡️ Admin</option>
+      </select>
+    </div>`;
+  }).join('');
+}
+
+async function approveItem(id, col){
+  try{
+    await updateDoc(doc(db, col, id), {status:'approved', approvedAt:Date.now(), approvedBy:currentUser.uid});
+    toast('✅ Publicación aprobada');
+    const card = document.getElementById('pcard-'+id);
+    if(card) card.remove();
+    renderAdminStats();
+  }catch(err){ console.error(err); toast('❌ Error'); }
+}
+
+async function rejectItem(id, col){
+  const reason = prompt('Motivo del rechazo (opcional):') || '';
+  try{
+    await updateDoc(doc(db, col, id), {status:'rejected', rejectedAt:Date.now(), rejectedBy:currentUser.uid, rejectReason:reason});
+    toast('❌ Publicación rechazada');
+    const card = document.getElementById('pcard-'+id);
+    if(card) card.remove();
+    renderAdminStats();
+  }catch(err){ console.error(err); toast('❌ Error'); }
+}
+
+async function deleteItem(id, col){
+  if(!confirm('¿Eliminar permanentemente esta publicación?')) return;
+  try{
+    await deleteDoc(doc(db, col, id));
+    toast('🗑️ Eliminado');
+    const card = document.getElementById('pcard-'+id);
+    if(card) card.remove();
+    renderAdminStats();
+  }catch(err){ console.error(err); toast('❌ Error'); }
+}
+
+async function changeUserRole(uid, role){
+  try{
+    await updateDoc(doc(db, 'users', uid), {role});
+    toast(`✅ Rol actualizado: ${role}`);
+  }catch(err){ console.error(err); toast('❌ Error al cambiar rol'); }
+}
+
+function adminTab(el, tab){
+  adminCurrentTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderAdminFeed(tab);
+}
+
+function requestPlanUpgrade(){
+  closeDrawer('upgrade-plan');
+  toast('📩 Solicitud enviada — el admin la revisará pronto');
+}
+
+// ─── EXPONER FUNCIONES AL SCOPE GLOBAL ─
+// Necesario porque type="module" aísla el scope
+Object.assign(window, {
+  goTo, renderPage, openSearch, closeSearch, applySearch, doSearch,
+  openDrawer, closeDrawer, overlayClick, openAddMenu,
+  openDetail, closeDetail, shareItem,
+  toggleSave, toggleTag, getSelectedTags, setEmoji,
+  savePlace, saveEvent, saveExperience, saveEmprendimiento,
+  saveProfile, saveNotifSettings, saveCity,
+  filterCategory, exploreFilter,
+  selectDate, surpriseMe, clearAllData,
+  goToExplore, openFirstEvent,
+  getAllById, getAllItems,
+  loginWithGoogle, continueAsGuest, logoutUser,
+  toggleUserMenu, closeUserMenu,
+  adminTab, approveItem, rejectItem, deleteItem,
+  changeUserRole, requestPlanUpgrade,
+  handleImageSelect, renderImageUpload,
+  requireLogin, showLoginPrompt, updateGuestUI,
+  openEdit, saveEdit, deleteMyPost, renderMyPosts,
+  // Zona
+  setZone, toggleZoneSwitcher, setFormZone,
+  setAdminZone, coastFilter, renderExploreCoast,
+  getZoneItems
+});
+
+// ─── PWA SERVICE WORKER ────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+// ─── INIT ──────────────────────────────
+async function init(){
+  updateContext();
+  setInterval(updateContext, 30000);
+
+  // Mostrar loading mientras conecta
+  document.getElementById('home-feed').innerHTML = `<div class="empty"><div class="empty-icon" style="animation:pulse-live 1s infinite">🔄</div><div class="empty-title">Conectando...</div><div class="empty-sub">Cargando datos en tiempo real</div></div>`;
+
+  // Listener de autenticación — se dispara al cargar y al cambiar sesión
+  onAuthStateChanged(auth, async user => {
+    currentUser = user;
+    if(user){
+      // Registrar usuario en Firestore y cargar su rol
+      await registerOrLoadUser(user);
+      // Ocultar auth screen si estaba visible
+      document.getElementById('auth-screen').classList.remove('show');
+    } else {
+      currentUserRole = 'explorer';
+      // NO mostrar auth screen — el usuario puede explorar sin cuenta
+    }
+    updateAuthUI(user);
+    // Reiniciar listeners con el rol correcto
+    initRealtimeListeners();
+  });
+
+  // Sembrar datos de ejemplo si Firestore está vacío
+  await seedData();
+}
+
+init();
+</script>
+</body>
+</html>
